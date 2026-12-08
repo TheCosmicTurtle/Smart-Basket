@@ -37,8 +37,8 @@ def norm(s):
 # (key, must start with, must not contain). Order matters: first match wins.
 COOKED = r"afumat|fiert|copt|crispy|pane|snitel|marinat|condiment|gratar|rulada|presat|picant|crocant"
 RULES = [
-    ("pui_pulpe_dez", r"pulp[ae]\b(?=.*dezosat)(?=.*(pui|superio))", r"porc|curcan|vita|" + COOKED),
-    ("pui_pulpe", r"pulp[ae]( de pui| superio| inferio)", r"porc|curcan|vita|rata|dezosat|" + COOKED),
+    ("pui_pulpe_dez", r"pulp[ae]\b(?=.*dezosat)(?=.*(pui|superio))", r"\b(porc|curcan|vita)\b|" + COOKED),
+    ("pui_pulpe", r"pulp[ae]( de pui| superio| inferio)", r"\b(porc|curcan|vita|rata)\b|dezosat|" + COOKED),
     ("pui_piept", r"(piept de pui|file (din |de )?piept de pui|inner file)", COOKED + r"|feliat 1\d\d"),
     ("aripi", r"aripi(oare)?\b", r"curcan|" + COOKED),
     ("ficat", r"ficat(ei)? de pui", COOKED),
@@ -46,19 +46,19 @@ RULES = [
     ("macrou", r"(trunchi de )?macrou", r"afumat|sos|ulei|salata|pate|conserva|marinat|saramura|tomat"),
     ("ton", r"(conserva de )?ton\b", r"salata|pate|insalat|mancare|pisic"),
     ("oua", r"oua\b", r"prepelita|ciocolat|fiert|vopsit|jucari"),
-    ("iaurt", r"(iaurt|skyr|muller milch protein)",
+    ("iaurt", r"(iaurt(?=.*(grecesc|protein))|skyr|muller milch protein)",
      r"fruct|capsun|vanili|piersic|cires|afine|zmeur|ciocolat|cereal|copii|vegetal|soia|cocos|kids|musli|miere|mango|banan|visin|caise|ananas"),
     ("lapte", r"lapte\b(?=.*(uht|grasime|%|\dl\b| l\b))",
      r"condensat|praf|cocos|migdal|soia|ovaz|orez|cacao|ciocolat|vanili|capsun|batut|covasit|corp|demachiant|capra"),
     ("telemea", r"(branza )?telemea", r"salata"),
-    ("cascaval", r"(cascaval|emmental)", r"pane|vegetal"),
+    ("cascaval", r"(cascaval|(branza )?emmental)", r"pane|vegetal"),
     ("mozzarella", r"mozzarella", r"pane|vegetal|pizza|salata"),
     ("sunca", r"sunca\b", r"pizza|vegetal"),
     ("ovaz", r"fulgi (de )?ovaz", r"ciocolat|fruct|instant"),
-    ("orez", r"orez\b", r"expandat|lapte|instant|galet|rondel|bautura"),
+    ("orez", r"orez\b", r"expandat|lapte|instant|galet|rondel|bautura|mexican|legume|amestec"),
     ("paste", r"(penne|spaghet|fusilli|macaroane|paste (alimentare|fainoase))", r"sos|baza|umplut|orez"),
-    ("linte", r"linte\b", r"supa|salata"),
-    ("fasole", r"fasole (rosie|alba|boabe)", r"verde|pastai|mancare|ciolan|carnat"),
+    ("linte", r"linte\b", r"supa|salata|conserva|sos|saramura|lichid"),
+    ("fasole", r"fasole (boabe )?rosie", r"verde|pastai|mancare|ciolan|carnat"),
     ("rosii", r"(pulpa de rosii|rosii (decojite|pasate|cuburi|taiate|intregi)|passata|pasta de rosii pasate)", r"uscate|murate"),
     ("ciuperci", r"ciuperci\b", r"murat|supa|sos"),
     ("cartofi_dulci", r"cartofi dulci", r"prajit|congelat|chips"),
@@ -107,10 +107,8 @@ def nutrition(key, name):
     n = norm(name)
     if key == "ton" and re.search(r"apa|suc propriu|natur", n):
         return [107, 23, 0, 1.3]
-    if key == "iaurt" and re.search(r"10 ?%", n):
+    if key == "iaurt" and "protein" not in n and not re.search(r"\b[02]([.,]\d)? ?%", n):
         return [133, 6, 4, 10]
-    if key == "iaurt" and "protein" in n:
-        return [70, 7, 7, 1.5]
     return None
 
 
@@ -122,6 +120,8 @@ def offer(src, name, price, size=None, old=None, card=False, to=None, start=None
     if size is None:
         size, weight = grams(name, key)
     if not size or not price or price <= 0:
+        return None
+    if key == "fasole" and size > 850:  # big bags are dry beans, the recipes use canned
         return None
     per_kg = price / size * 1000
     if not 1 <= per_kg <= 300:  # a parsing mistake, not a food price
@@ -288,11 +288,15 @@ def parse_kaufland(tiles, headings, src):
         key, name = classify(sub), f"{sub} {title}"
         if not key:
             key, name = classify(title), f"{title} {sub}"
+        both = norm(f"{title} {sub}")
+        if not key and re.search(r"\boua\b.*\d+ ?buc", both) and "prepelita" not in both:
+            key = "oua"
         if not key:
             continue
-        size, weight = grams(sub, key)
-        if not size:
-            size, weight = grams(t["unit"], key)
+        for text in (t["unit"], sub, title):  # the unit field is the most reliable
+            size, weight = grams(text, key)
+            if size:
+                break
         if norm(t["unit"]).strip() == "kg":
             weight = True
         yield offer(src, name, money(t["price"]), size=size, old=money(t["old"]), card=t["card"],
@@ -327,7 +331,9 @@ MEGA_PAGES = [
     "Mezeluri-carne-si-ready-meal/Mezeluri/Sunca-si-kaiser/c/003001010",
     "Lactate-si-oua/Oua/c/002005",
     "Lactate-si-oua/Iaurt-sana-si-smantana/c/002003",
+    "Lactate-si-oua/Iaurt-sana-si-smantana/c/002003?pageNumber=2",
     "Lactate-si-oua/Branzeturi/c/002002",
+    "Lactate-si-oua/Branzeturi/c/002002?pageNumber=2",
     "Lactate-si-oua/Lapte-proaspat/c/002001",
     "Paine-cafea-cereale-si-mic-dejun/Lapte-UHT/c/005003",
     "Paine-cafea-cereale-si-mic-dejun/Musli-fulgi-si-cereale/c/005005",
@@ -403,9 +409,8 @@ def day_label(iso):
 def describe(key, offers):
     if key == "mega":
         return f"Prețuri online Mega Image văzute pe {day_label(TODAY.isoformat())}"
-    current = [o for o in offers if not o.get("from")]
     if key == "kaufland":
-        return f"Oferte Kaufland până pe {day_label(max(o['to'] for o in current))}" if current else "Oferte Kaufland"
+        return f"Oferte Kaufland până pe {day_label(max(o['to'] for o in offers))}"
     parts = []
     for src, label in (("c-afg", "Act for Good"), ("c-week", "oferte săptămânale")):
         ends = [o["to"] for o in offers if o.get("src") == src]

@@ -21,6 +21,10 @@ cases = {
     "Pizza cu șuncă Edenia 410g": None,
     "Salata de ton Rio Mare 160g": None,
     "Paste din orez Shan Shi 250g": None,
+    "Pulpă de pui superioară Refrigerată tavă": "pui_pulpe",
+    "Brânză Emmental": "cascaval",
+    "Iaurt 2.5% grasime 900g": None,
+    "Orez mexican 450 g": None,
 }
 for name, want in cases.items():
     assert u.classify(name) == want, (name, u.classify(name), want)
@@ -39,6 +43,11 @@ tiles = [{"title": "Kolios", "sub": "Iaurt grecesc autentic\n1kg", "unit": "1 kg
 a, b = u.parse_kaufland(tiles, ["Vinuri 09.12.2026 - 15.12.2026"], "k-next")
 assert (a["g"], a["p"], a["o"], a["to"]) == (1000, 15.99, 28.99, "2026-12-15"), a
 assert (b["k"], b["g"], b["c"]) == ("oua", 825, 1), b
+
+tiles = [{"title": "Regalina ouă", "sub": "cofrag 20 buc", "unit": "cod 2", "price": "22,99", "old": "", "card": False},
+         {"title": "Muller Milch Protein", "sub": "26g proteină si banane 400 ml", "unit": "400 ml", "price": "7,99", "old": "", "card": False}]
+a, b = u.parse_kaufland(tiles, [], "k-next")
+assert (a["k"], a["g"]) == ("oua", 1100) and (b["k"], b["g"]) == ("iaurt", 400), (a, b)
 
 blocks = [{"brand": "MEGA ", "name": "Piept de pui dezosat", "price": "3059Lei", "old": "", "unit": "33,99 Lei/kg", "extra": "+/- 0.900 Kg", "tags": ""},
           {"brand": "Cirio ", "name": "Rosii decojite 400g", "price": "8\n99\nLei", "old": "", "unit": "22.48 Lei/Kg", "extra": "", "tags": "CONNECT -30%"}]
