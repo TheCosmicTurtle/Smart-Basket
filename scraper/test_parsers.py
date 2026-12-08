@@ -1,0 +1,48 @@
+"""Offline checks with text copied from the store pages. Run: python scraper/test_parsers.py"""
+import update as u
+
+# names -> ingredient
+cases = {
+    "Pulpe superioare de pui, dezosate, Copioso, per 100g": "pui_pulpe_dez",
+    "Pulpe superioare cu os fără antibiotice, Puiul de Crăiești per 100g": "pui_pulpe",
+    "Pulpe inferioare de pui, cu os si piele": "pui_pulpe",
+    "Piept de pui dezosat": "pui_piept",
+    "Ficat de pui Frangosul 500g": "ficat",
+    "Trunchi de macrou 0% glazură": "macrou",
+    "Iaurt grecesc autentic 1kg": "iaurt",
+    "Cartofi dulci per kg, calitatea I": "cartofi_dulci",
+    "Pulpă de roșii cu busuioc Cirio 400g": "rosii",
+    "Lapte UHT 1.5% grăsime Carrefour Bio 1L": "lapte",
+    "Parizer cu piept de pui 100gr": None,
+    "Ulei pentru barbă Carrefour Men 50ml": None,
+    "Smântână din lapte de vacă Artesana 320g": None,
+    "Ferma de pui, LEGO Minecraft": None,
+    "Chips de cartofi cu sare la doză Dozz 60g": None,
+    "Pizza cu șuncă Edenia 410g": None,
+    "Salata de ton Rio Mare 160g": None,
+    "Paste din orez Shan Shi 250g": None,
+}
+for name, want in cases.items():
+    assert u.classify(name) == want, (name, u.classify(name), want)
+
+afg = ("Ofertă valabilă până la 31 decembrie 2026, în limita stocului.\n-15%\n"
+       "Ficat de pui Frangosul 500g\n\nPREȚ\nÎNTREG\n\n7LEI69\n\nPREȚ CU\nACT FOR GOOD\n\n6\n\nLEI 49\n")
+o = [x for x in u.parse_actforgood(afg) if x][0]
+assert (o["k"], o["g"], o["p"], o["o"], o["c"], o["to"]) == ("ficat", 500, 6.49, 7.69, 1, "2026-12-31"), o
+
+cards = [{"title": "Orez Romanesc 1 kg Riso Scotti", "text": "- 20 %\nOrez Romanesc 1 kg Riso Scotti\n9\n49 LEI\n7\n59 LEI\nCOMANDA ONLINE"}]
+o = list(u.parse_weekly(cards, "2 - 15 Decembrie"))[0]
+assert (o["g"], o["p"], o["o"], o["to"]) == (1000, 7.59, 9.49, "2026-12-15") and "c" not in o, o
+
+tiles = [{"title": "Kolios", "sub": "Iaurt grecesc autentic\n1kg", "unit": "1 kg", "price": "15,99 ", "old": "28,99", "card": False},
+         {"title": "REGALINA", "sub": "Ouă L cod 2\n15 buc", "unit": "Produs montan", "price": "17,99", "old": "", "card": True}]
+a, b = u.parse_kaufland(tiles, ["Vinuri 09.12.2026 - 15.12.2026"], "k-next")
+assert (a["g"], a["p"], a["o"], a["to"]) == (1000, 15.99, 28.99, "2026-12-15"), a
+assert (b["k"], b["g"], b["c"]) == ("oua", 825, 1), b
+
+blocks = [{"brand": "MEGA ", "name": "Piept de pui dezosat", "price": "3059Lei", "old": "", "unit": "33,99 Lei/kg", "extra": "+/- 0.900 Kg", "tags": ""},
+          {"brand": "Cirio ", "name": "Rosii decojite 400g", "price": "8\n99\nLei", "old": "", "unit": "22.48 Lei/Kg", "extra": "", "tags": "CONNECT -30%"}]
+a, b = u.parse_mega(blocks)
+assert (a["g"], a["p"], a["w"]) == (1000, 33.99, 1), a
+assert (b["g"], b["p"], b["o"], b["c"]) == (400, 6.29, 8.99, 1), b
+print("toate verificările au trecut")

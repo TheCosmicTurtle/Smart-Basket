@@ -1,0 +1,63 @@
+{
+"updated":"2026-12-08",
+"stores":{
+"carrefour":{"name":"Carrefour","card":"Act for Good","info":"Act for Good până la 31 dec · oferte săptămânale 2–15 dec","offers":[
+{"id":"c1","k":"pui_pulpe_dez","n":"Pulpe superioare dezosate Copioso","g":100,"w":1,"p":2.25,"o":2.70,"c":1,"to":"2026-12-31"},
+{"id":"c2","k":"pui_pulpe","n":"Pulpe superioare cu os Puiul de Crăiești","g":100,"w":1,"p":1.68,"o":2.10,"c":1,"to":"2026-12-31"},
+{"id":"c3","k":"aripi","n":"Aripi secționate Puiul de Crăiești","g":100,"w":1,"p":1.59,"o":1.99,"c":1,"to":"2026-12-31"},
+{"id":"c4","k":"ficat","n":"Ficat de pui Frangosul","g":500,"p":6.49,"o":7.69,"c":1,"to":"2026-12-31"},
+{"id":"c5","k":"somon","n":"File de somon Carrefour","g":190,"p":17.59,"o":21.99,"c":1,"to":"2026-12-31"},
+{"id":"c6","k":"iaurt","n":"Iaurt de băut cu proteine Olympus","g":330,"p":6.85,"o":8.09,"c":1,"to":"2026-12-31"},
+{"id":"c7","k":"lapte","n":"Lapte UHT 1,5% Carrefour Bio","g":1000,"p":5.51,"o":6.89,"c":1,"to":"2026-12-31"},
+{"id":"c8","k":"telemea","n":"Telemea de vacă Olympus","g":350,"p":14.99,"o":18.35,"c":1,"to":"2026-12-31"},
+{"id":"c9","k":"mozzarella","n":"Mozzarella Fresca Delaco","g":125,"p":5.39,"o":6.59,"c":1,"to":"2026-12-31"},
+{"id":"c10","k":"cascaval","n":"Cașcaval DeSenviș Delaco","g":750,"p":33.99,"o":45.35,"c":1,"to":"2026-12-31"},
+{"id":"c11","k":"cascaval","n":"Cașcaval felii De Ibănești","g":120,"p":6.19,"o":7.75,"c":1,"to":"2026-12-31"},
+{"id":"c12","k":"sunca","n":"Șuncă din pulpă Sissi","g":170,"p":9.09,"o":12.19,"c":1,"to":"2026-12-31"},
+{"id":"c13","k":"ovaz","n":"Fulgi de ovăz Carrefour Classic","g":500,"p":4.47,"o":5.59,"c":1,"to":"2026-12-31"},
+{"id":"c14","k":"rosii","n":"Pulpă de roșii cu busuioc Cirio","g":400,"p":8.99,"o":11.99,"c":1,"to":"2026-12-31"},
+{"id":"c15","k":"ciuperci","n":"Ciuperci tăiate în conservă","g":170,"p":3.83,"o":4.79,"c":1,"to":"2026-12-31"},
+{"id":"c16","k":"cartofi_dulci","n":"Cartofi dulci","g":1000,"w":1,"p":5.99,"o":8.99,"c":1,"to":"2026-12-31"},
+{"id":"c17","k":"pesmet","n":"Pesmet Carrefour Classic","g":500,"p":3.59,"o":4.49,"c":1,"to":"2026-12-31"},
+{"id":"c18","k":"orez","n":"Orez românesc Riso Scotti","g":1000,"p":7.59,"o":9.49,"to":"2026-12-15"},
+{"id":"c19","k":"fasole","n":"Fasole roșie Bonduelle","g":500,"p":11.99,"o":15.99,"to":"2026-12-15"},
+{"id":"c20","k":"paste","n":"Penne Barilla Tricolore","g":500,"p":8.49,"o":9.99,"to":"2026-12-15"},
+{"id":"c21","k":"rosii","n":"Roșii pasate Luisa Eco","g":690,"p":11.29,"o":12.59,"to":"2026-12-15"},
+{"id":"c22","k":"ton","n":"Ton bucăți în apă","g":130,"p":11.99,"to":"2026-12-15","nut":[107,22.7,0,1.3]}
+]},
+"kaufland":{"name":"Kaufland","card":"Card XTRA","info":"Oferte 9–15 dec (încep miercuri)","offers":[
+{"id":"k1","k":"pui_piept","n":"Piept de pui dezosat Puiul de odinioară","g":1000,"w":1,"p":27.90,"from":"2026-12-09","to":"2026-12-15"},
+{"id":"k2","k":"pui_pulpe","n":"Pulpe de pui inferioare Fragedo","g":1000,"w":1,"p":16.99,"from":"2026-12-09","to":"2026-12-15"},
+{"id":"k3","k":"pui_pulpe","n":"Pulpă superioară Durdulan","g":1000,"w":1,"p":15.29,"from":"2026-12-09","to":"2026-12-15"},
+{"id":"k4","k":"aripi","n":"Aripi de pui Gustavi","g":1000,"w":1,"p":15.49,"from":"2026-12-09","to":"2026-12-15"},
+{"id":"k5","k":"oua","n":"Ouă Regalina, 20 buc","g":1100,"p":22.99,"o":28.99,"from":"2026-12-09","to":"2026-12-15"},
+{"id":"k6","k":"iaurt","n":"Iaurt grecesc Kolios 1 kg","g":1000,"p":15.99,"o":28.99,"from":"2026-12-09","to":"2026-12-15","nut":[133,6,4,10]},
+{"id":"k7","k":"iaurt","n":"Müller Milch Protein","g":400,"p":7.99,"o":10.99,"from":"2026-12-09","to":"2026-12-15","nut":[70,6.5,8,1.5]},
+{"id":"k8","k":"ton","n":"Ton în ulei Năvodul Plin","g":112,"p":9.99,"o":12.49,"from":"2026-12-09","to":"2026-12-15"},
+{"id":"k9","k":"telemea","n":"Telemea Plaiurile Moldovei 1 kg","g":1000,"p":31.99,"o":37.99,"from":"2026-12-09","to":"2026-12-15"},
+{"id":"k10","k":"telemea","n":"Telemea Lacto Fresh","g":100,"w":1,"p":2.19,"from":"2026-12-09","to":"2026-12-15"},
+{"id":"k11","k":"orez","n":"Orez Riso Scotti","g":1000,"p":6.99,"o":10.89,"from":"2026-12-09","to":"2026-12-15"},
+{"id":"k12","k":"linte","n":"Linte roșie Natura","g":500,"p":4.99,"from":"2026-12-09","to":"2026-12-15"},
+{"id":"k13","k":"macrou","n":"Trunchi de macrou Copanex","g":1000,"p":24.99,"o":29.99,"c":1,"from":"2026-12-09","to":"2026-12-15"},
+{"id":"k14","k":"ardei","n":"Ardei mix","g":500,"p":9.49,"o":11.99,"from":"2026-12-09","to":"2026-12-15"},
+{"id":"k15","k":"cascaval","n":"Emmental K-Classic","g":400,"p":18.29,"from":"2026-12-09","to":"2026-12-15"}
+]},
+"mega":{"name":"Mega Image","card":"Connect","info":"Prețuri online văzute pe 8 dec","offers":[
+{"id":"m1","k":"pui_piept","n":"Piept de pui dezosat MEGA","g":1000,"w":1,"p":33.99,"to":"2026-12-15"},
+{"id":"m2","k":"pui_pulpe_dez","n":"Pulpe dezosate fără piele MEGA","g":1000,"w":1,"p":26.49,"to":"2026-12-15"},
+{"id":"m3","k":"pui_pulpe","n":"Pulpe de pui cu os MEGA","g":1000,"w":1,"p":17.39,"to":"2026-12-15"},
+{"id":"m4","k":"oua","n":"Ouă MEGA cod 2 M, 20 buc","g":1100,"p":22.99,"to":"2026-12-15"},
+{"id":"m5","k":"iaurt","n":"Iaurt grecesc Olympus 2%","g":900,"p":19.49,"o":21.66,"c":1,"to":"2026-12-15","note":"preț cu card calculat din -10%"},
+{"id":"m6","k":"orez","n":"Orez Nychaki bob lung","g":1000,"p":6.49,"to":"2026-12-15"},
+{"id":"m7","k":"orez","n":"Orez Colosal Riso Scotti","g":1000,"p":11.19,"o":13.99,"to":"2026-12-15"},
+{"id":"m8","k":"paste","n":"Penne Gustona","g":400,"p":2.64,"to":"2026-12-15"},
+{"id":"m9","k":"ovaz","n":"Fulgi de ovăz Emma","g":500,"p":2.99,"to":"2026-12-15"},
+{"id":"m10","k":"ton","n":"Ton în suc propriu Gustona","g":112,"p":7.99,"to":"2026-12-15","nut":[105,24,0,1]},
+{"id":"m11","k":"telemea","n":"Telemea de vacă Gusturi Românești","g":200,"p":9.99,"to":"2026-12-15"},
+{"id":"m12","k":"cartofi","n":"Cartofi albi 2,5 kg","g":2500,"p":7.99,"to":"2026-12-15"},
+{"id":"m13","k":"cartofi_dulci","n":"Cartofi dulci vrac","g":1000,"w":1,"p":7.99,"to":"2026-12-15"},
+{"id":"m14","k":"ceapa","n":"Ceapă galbenă Gusturi Românești","g":1000,"w":1,"p":1.64,"o":2.19,"c":1,"to":"2026-12-15","note":"preț cu card calculat din -25%"},
+{"id":"m15","k":"rosii","n":"Roșii decojite Cirio","g":400,"p":6.29,"o":8.99,"c":1,"to":"2026-12-15","note":"preț cu card calculat din -30%"}
+]}
+}
+}

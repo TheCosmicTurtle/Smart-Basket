@@ -1,0 +1,65 @@
+name: Prețuri și site
+
+on:
+  schedule:
+    - cron: "17 4 * * 3,4"   # miercuri și joi dimineața (ora României)
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  preturi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python scraper/test_parsers.py
+        env:
+          PYTHONPATH: scraper
+      - run: python scraper/update.py
+      - name: Salvează prețurile noi
+        run: |
+          if ! git diff --quiet site/data.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Prețuri actualizate automat" site/data.json
+            git push
+          fi
+      - name: Anunță dacă un magazin n-a putut fi citit
+        run: |
+          if [ -f failed.flag ]; then
+            echo "::error::Nu am putut citi: $(cat failed.flag). Au rămas prețurile vechi."
+            exit 1
+          fi
+
+  publicare:
+    needs: preturi
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
