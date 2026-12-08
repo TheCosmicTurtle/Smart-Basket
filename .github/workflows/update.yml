@@ -42,24 +42,31 @@ jobs:
             exit 1
           fi
 
-  publicare:
+  impachetare:
     needs: preturi
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  publicare:
+    needs: impachetare
+    if: ${{ !cancelled() && needs.impachetare.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: main
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: site
       - id: deploy
         uses: actions/deploy-pages@v4
