@@ -366,6 +366,8 @@ def parse_mega(blocks):
             count = price / float(m[1])
             size = round(count * (55 if key == "oua" else 1000))
         card = re.search(r"CONNECT\s*-\s*(\d+)\s*%", b["tags"], re.I)
+        if re.search(r"la al |\d\s*\+\s*\d|de la \d+ buc", b["tags"], re.I):
+            card = None  # discount only when you buy several: not the price of one
         note = None
         if card and not old:
             old, price = price, round(price * (100 - int(card[1])) / 100, 2)

@@ -54,4 +54,7 @@ blocks = [{"brand": "MEGA ", "name": "Piept de pui dezosat", "price": "3059Lei",
 a, b = u.parse_mega(blocks)
 assert (a["g"], a["p"], a["w"]) == (1000, 33.99, 1), a
 assert (b["g"], b["p"], b["o"], b["c"]) == (400, 6.29, 8.99, 1), b
+second = [{"brand": "Delaco ", "name": "Cascaval 350g", "price": "2259Lei", "old": "", "unit": "64.54 Lei/Kg", "extra": "", "tags": "CONNECT -70% la al 2-lea"}]
+a = list(u.parse_mega(second))[0]
+assert (a["p"], "c" in a) == (22.59, False), a
 print("toate verificările au trecut")
