@@ -31,8 +31,7 @@
 {"id":"c0dfd5d9e","k":"rosii","n":"Pulpă de roșii cu busuioc Cirio 400g","g":400,"p":8.99,"src":"c-afg","o":11.99,"c":1,"to":"2026-12-31"},
 {"id":"ce5c9265b","k":"somon","n":"File de somon Carrefour 190g","g":190,"p":17.59,"src":"c-afg","o":21.99,"c":1,"to":"2026-12-31"},
 {"id":"c9abff600","k":"sunca","n":"Șuncă din pulpă de porc feliată Sissi 170g","g":170,"p":9.09,"src":"c-afg","o":12.19,"c":1,"to":"2026-12-31"},
-{"id":"ca12180d5","k":"telemea","n":"Telemea din lapte de vacă Olympus 350g","g":350,"p":14.99,"src":"c-afg","o":18.35,"c":1,"to":"2026-12-31"},
-{"id":"c85de33f2","k":"ulei","n":"Ulei de masline 1L extravirgin Clemente","g":1000,"p":49.99,"src":"c-week","o":59.99,"to":"2026-12-15"}
+{"id":"ca12180d5","k":"telemea","n":"Telemea din lapte de vacă Olympus 350g","g":350,"p":14.99,"src":"c-afg","o":18.35,"c":1,"to":"2026-12-31"}
 ]},
 "kaufland":{"name":"Kaufland","card":"Card XTRA","info":"Oferte Kaufland până pe 15 dec","updated":"2026-12-08","offers":[
 {"id":"kf120fd3c","k":"ardei","n":"Ardei mix calitatea I","g":500,"p":9.49,"src":"k-next","o":11.99,"from":"2026-12-09","to":"2026-12-15"},
@@ -72,10 +71,7 @@
 {"id":"k81244331","k":"telemea","n":"Telemea din lapte de capră 47% grăsime, 100 g Olympus","g":100,"p":5.49,"src":"k-next","o":6.29,"from":"2026-12-09","to":"2026-12-15"},
 {"id":"ke53a3f50","k":"telemea","n":"Telemea cremoasă lapte oaie Five","g":400,"p":25.79,"src":"k-next","o":28.79,"from":"2026-12-09","to":"2026-12-15"},
 {"id":"k249f187d","k":"ton","n":"Ton bucăți în ulei vegetal 160 g Năvodul Plin","g":160,"p":9.99,"src":"k-next","o":12.49,"from":"2026-12-09","to":"2026-12-15"},
-{"id":"k04d1f8eb","k":"ton","n":"Ton Rio Mare","g":160,"p":14.99,"src":"k-now","to":"2026-12-08"},
-{"id":"k20873ee5","k":"ulei","n":"Ulei de măsline K-Classic","g":750,"p":23.99,"src":"k-now","o":29.99,"to":"2026-12-08"},
-{"id":"k324ac1af","k":"ulei","n":"Ulei de măsline EV nefiltrat BIO, 500 ml Il Grezzo","g":500,"p":45.99,"src":"k-now","o":54.99,"to":"2026-12-08"},
-{"id":"kce0a0f4b","k":"ulei","n":"Ulei de măsline TERRA CRETA","g":500,"p":63.69,"src":"k-next","o":74.99,"from":"2026-12-09","to":"2026-12-15"}
+{"id":"k04d1f8eb","k":"ton","n":"Ton Rio Mare","g":160,"p":14.99,"src":"k-now","to":"2026-12-08"}
 ]},
 "mega":{"name":"Mega Image","card":"Connect","info":"Prețuri online Mega Image văzute pe 8 dec","updated":"2026-12-08","offers":[
 {"id":"m4d08f88a","k":"ardei","n":"Ardei gras Bianca Gusturi romanesti","g":1000,"p":10.69,"src":"m-cat","w":1,"to":"2026-12-15"},

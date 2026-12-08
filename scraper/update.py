@@ -65,7 +65,7 @@ RULES = [
     ("cartofi", r"cartofi\b", r"dulci|prajit|congelat|chips|pai\b|wedges|piure|crochet"),
     ("ceapa", r"ceapa\b", r"verde|prajit|deshidratat|inele|murat"),
     ("ardei", r"ardei (gras|capia|kapia|mix|rosu|rosii|galben|verde|california)", r"umplut|murat|copt|zacusca|conserva|iute"),
-    ("ulei", r"ulei (de )?(floarea|masline)", r"corp|spray|motor"),
+    ("ulei", r"ulei (de )?(floarea|rapita)", r"corp|spray|motor"),  # cooking oil, not olive oil
     ("pesmet", r"pesmet", r"^$"),
     ("banana", r"banane\b", r"chips|uscate"),
 ]
@@ -126,7 +126,7 @@ def offer(src, name, price, size=None, old=None, card=False, to=None, start=None
     per_kg = price / size * 1000
     if not 1 <= per_kg <= 300:  # a parsing mistake, not a food price
         return None
-    name = re.sub(r"^\(vrac\) ?", "", re.sub(r"\s+", " ", name)).strip()[:90]
+    name = re.sub(r"^\(vrac\) ?", "", re.sub(r"\s+", " ", name)).strip()[:160]  # keep every detail: bio, fat %, flavour, size
     o = {"id": src[0] + hashlib.sha1(f"{src}|{name}|{size}".encode()).hexdigest()[:8],
          "k": key, "n": name, "g": size, "p": round(price, 2), "src": src}
     if old and old > price:
