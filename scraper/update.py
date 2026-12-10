@@ -57,7 +57,7 @@ RULES = [
     ("sunca", r"sunca\b", r"pizza|vegetal"),
     ("ovaz", r"fulgi (de )?ovaz", r"ciocolat|fruct|instant"),
     ("orez", r"orez\b", r"expandat|lapte|instant|galet|rondel|bautura|mexican|legume|amestec"),
-    ("paste", r"(penne|spaghet|fusilli|macaroane|paste (alimentare|fainoase))", r"sos|baza|umplut|orez"),
+    ("paste", r"cartofi piure|(penne|spaghet|fusilli|macaroane|paste (alimentare|fainoase))", r"sos|baza|umplut|orez"),
     ("linte", r"linte\b", r"supa|salata|conserva|sos|saramura|lichid"),
     ("fasole", r"fasole (boabe )?rosie", r"verde|pastai|mancare|ciolan|carnat"),
     ("rosii", r"(pulpa de rosii|rosii (decojite|pasate|cuburi|taiate|intregi)|passata|pasta de rosii pasate)", r"uscate|murate"),
@@ -96,27 +96,27 @@ CAT_RULES = [
     ("detergent", r"detergent (de )?(rufe|lichid|capsule|automat)|capsule (de )?(spalat|rufe)|balsam de rufe|inalbitor|\bpersil\b|\bariel\b|\bperwoll\b|\blenor\b|praf de spalat|\bcoccolino\b"),
     ("vase", r"detergent (de )?vase|masina de vase|\bfairy\b|sare pentru masina|\bfinish\b|\bbureti\b|\bburete\b"),
     ("hartie", r"hartie (igienica|de bucatarie)|prosoape (de )?(hartie|bucatarie)|\bservetele\b(?! umede)|batiste|\bzewa\b|\bregina\b"),
-    ("curatenie", r"dezinfectant|degresant|\bmr\.? proper\b|spray (pentru|de) (curatat|geam)|odorizant|insecticid|saci (de )?(gunoi|menajeri)|\bdomestos\b|\bclor\b|\bmanusi\b|\bmop\b|laveta|dedurizant|\bcalgon\b|\bsanytol\b|\bdac\b"),
-    ("igiena", r"pasta de dinti|periuta de dinti|apa de gura|ata dentara|sampon|gel de dus|\bsapun\b|deodorant|crema (hidratanta|de (fata|maini|corp|zi|noapte|ras))|lotiune|balsam de par|absorbante|tampoane|aparat de ras|spuma de ras|dischete|servetele umede|parfum|machiaj|\bruj\b|\boja\b|fond de ten|\bnivea\b|\bdove\b|\bgarnier\b|\bpalmolive\b|\bcolgate\b|\boral-b\b|\bsensodyne\b|\bgillette\b"),
-    ("bebe", r"scutece|lapte praf|piure (pentru )?bebe|biberon|\bbebe\b|\bbaby\b|\bhuggies\b|\bpampers\b"),
+    ("curatenie", r"detergent universal|pardoseli|pentru podele|dezinfectant|degresant|\bmr\.? proper\b|spray (pentru|de) (curatat|geam)|odorizant|insecticid|saci (de )?(gunoi|menajeri)|\bdomestos\b|\bclor\b|\bmanusi\b|\bmop\b|laveta|dedurizant|\bcalgon\b|\bsanytol\b|\bdac\b"),
+    ("igiena", r"gel dus|pasta de dinti|periuta de dinti|apa de gura|ata dentara|sampon|gel de dus|\bsapun\b|deodorant|crema (hidratanta|de (fata|maini|corp|zi|noapte|ras))|lotiune|balsam de par|absorbante|tampoane|aparat de ras|spuma de ras|dischete|servetele umede|parfum|machiaj|\bruj\b|\boja\b|fond de ten|\bnivea\b|\bdove\b|\bgarnier\b|\bpalmolive\b|\bcolgate\b|\boral-b\b|\bsensodyne\b|\bgillette\b"),
+    ("bebe", r"\bhipp\b|scutece|lapte praf|piure (pentru )?bebe|biberon|\bbebe\b|\bbaby\b|\bhuggies\b|\bpampers\b"),
     ("animale", r"hrana (pentru|de) (pisic|caini|caine)|nisip pentru pisici|\bpedigree\b|\bwhiskas\b|\bfelix\b|\bpurina\b|\bsheba\b|\bperfect fit\b|\bfriskies\b|\bmatisse\b|\bcatsan\b"),
     ("inghetata", r"inghetata|\bmagnum\b|\bcornetto\b|\bsandwich ice"),
-    ("congelate", r"congelat|\bpizza\b|\bnuggets\b|\bpaneuri\b|\bsurgelat"),
+    ("congelate", r"\bedenia\b|cartofi wedges|congelat|\bpizza\b|\bnuggets\b|\bpaneuri\b|\bsurgelat"),
     ("cafea", r"\bcafea\b|\bnescafe\b|\bespresso\b|\blavazza\b|\bjacobs\b|dolce gusto|nespresso|\bcappuccino\b|\bfrappe\b"),
     ("ceai", r"\bceai\b|\binfuzie\b"),
     ("apa", r"\bapa\b(?! de gura)|\bborsec\b|\bdorna\b|aqua carpatica|\bperla\b|izvorul alept|\bevian\b|\bvittel\b"),
-    ("suc", r"\bsuc\b|\bnectar\b|\blimonada\b|\bsmoothie\b|\bcappy\b|\btymbark\b|\bfuze\b"),
-    ("racoritoare", r"\bcola\b|\bpepsi\b|\bfanta\b|\bsprite\b|\bschweppes\b|\b7up\b|\bmirinda\b|racoritoare|energizant|energy|red bull|\bmonster\b|\bburn\b|ice tea|bautura (carbogazoasa|necarbogazoasa|izotonica|racoritoare)|\btonic\b|\blipton\b"),
+    ("suc", r"\bpfanner\b|\bsuc\b|\bnectar\b|\blimonada\b|\bsmoothie\b|\bcappy\b|\btymbark\b|\bfuze\b"),
+    ("racoritoare", r"0% alc|fara alcool|\bcola\b|\bpepsi\b|\bfanta\b|\bsprite\b|\bschweppes\b|\b7up\b|\bmirinda\b|racoritoare|energizant|energy|red bull|\bmonster\b|\bburn\b|ice tea|bautura (carbogazoasa|necarbogazoasa|izotonica|racoritoare)|\btonic\b|\blipton\b"),
     ("chipsuri", r"saratele|salatini|chipsuri|\bchips\b|\bpringles\b|\blay'?s\b|\bdoritos\b|\bcheetos\b|pufuleti|\bsticks\b|crackers|\btortilla\b|popcorn|covrigei|\bsnacks?\b"),
     ("nuci", r"\bnuci\b|\bnuca\b|\balune\b|migdale|\bcaju\b|fistic|\bseminte\b|stafide|fructe uscate|arahide|curmale|smochine"),
-    ("biscuiti", r"biscuit|\boreo\b|napolitane|prajitur|\bcookies\b|\bchec\b|croissant|\bwafer|\brulada\b|\bgofre|fursecuri|\bsavarin|\bturta\b|cozonac|\bbaton\b|\bbatoane\b"),
-    ("dulciuri", r"\bgummi\b|\bgumi\b|\bjelly\b|ciocolata|bomboane|jeleuri|drajeuri|\bsnickers\b|\bmars\b|\bkinder\b|\bmilka\b|\bnutella\b|\bhalva\b|\bbounty\b|\btwix\b|guma de mestecat|\bmentos\b|acadele|crema de (alune|cacao)|\bbudinca\b"),
+    ("biscuiti", r"strudel|biscuit|\boreo\b|napolitane|prajitur|\bcookies\b|\bchec\b|croissant|\bwafer|\brulada\b|\bgofre|fursecuri|\bsavarin|\bturta\b|cozonac|\bbaton\b|\bbatoane\b"),
+    ("dulciuri", r"\btedi\b|\brahat\b|dropsuri|fasii fructe|\bveri beri\b|barcuta|\bmousse\b|\bgummi\b|\bgumi\b|\bjelly\b|ciocolata|bomboane|jeleuri|drajeuri|\bsnickers\b|\bmars\b|\bkinder\b|\bmilka\b|\bnutella\b|\bhalva\b|\bbounty\b|\btwix\b|guma de mestecat|\bmentos\b|acadele|crema de (alune|cacao)|\bbudinca\b"),
     ("miere", r"\bmiere\b|dulceata|\bgem\b|\bsirop\b|\bpekmez\b"),
-    ("sosuri", r"pulpa de rosii|lapte de cocos|\bsos\b|ketchup|maioneza|mustar|pasta de tomate|pasata|rosii (decojite|taiate|cuburi|pasate)|bulion|zacusca|condiment|\bsare\b|\bpiper\b|\bboia\b|\bvegeta\b|\bknorr\b|\bsupa\b|\bciorba\b|\botet\b|dressing|\bzahar\b|\bfaina\b(?! de)|drojdie|\bamidon\b"),
+    ("sosuri", r"\bbors\b|baza (pentru )?mancar|cub maggi|\bmaggi\b|secretul gustului|\bkotanyi\b|usturoi granulat|\bdelikat\b|\bfidea\b|\bmutti\b|pasta de rosii|pulpa de rosii|lapte de cocos|\bsos\b|ketchup|maioneza|mustar|pasta de tomate|pasata|rosii (decojite|taiate|cuburi|pasate)|bulion|zacusca|condiment|\bsare\b|\bpiper\b|\bboia\b|\bvegeta\b|\bknorr\b|\bsupa\b|\bciorba\b|\botet\b|dressing|\bzahar\b|\bfaina\b(?! de)|drojdie|\bamidon\b"),
     ("ulei", r"\bulei\b|\buntura\b|\bmargarina\b"),
     ("paste", r"\bpaste\b|spaghete|\bpenne\b|\bfusilli\b|macaroane|\btaitei\b|\borez\b|cus ?cus|\bbulgur\b|quinoa|mamaliga|\bmalai\b|\bgris\b|fasole boabe|\blinte\b|\bnaut\b|\bfaina\b"),
     ("cereale", r"cereale|musli|granola|\bfulgi\b|\bovaz\b|corn flakes|\bnesquik\b|\bchocapic\b|\bcini minis\b|\bcrunchy\b"),
-    ("conserve", r"pasta (vegetala|tartinabila|din)|conserva|\bton\b|sardine|porumb (dulce|conserva)|mazare (conserva|fina)|fasole (conserva|verde|rosie|boabe in)|muraturi|\bmasline\b|\bpate\b|\bcompot\b|\bgogosari\b|castraveti (murati|in)|\bdoza\b"),
+    ("conserve", r"ananas bucati|\bcopti\b|home garden|pasta (vegetala|tartinabila|din)|conserva|\bton\b|sardine|porumb (dulce|conserva)|mazare (conserva|fina)|fasole (conserva|verde|rosie|boabe in)|muraturi|\bmasline\b|\bpate\b|\bcompot\b|\bgogosari\b|castraveti (murati|in)|\bdoza\b"),
     ("peste", r"\b(peste|somon|macrou|crap|pastrav|dorada|biban|hering|calamar|creveti|scrumbie|salau|icre)\b"),
     ("mezeluri", r"\b(salam|parizer|sunca|crenvurst|crenvursti|cremwurst|cabanos|bacon|pastrama|jumari|kaiser|mortadela|sunculita|toba|mezel|mezeluri|chorizo|prosciutto|lebar|sorici)\b|piept (de pui )?(afumat|fiert)"),
     ("pui", r"\b(pui|piept|pulpe|pulpa|aripi|aripioare|curcan|ciocanele|carne de pasare|ficat)\b"),
@@ -131,6 +131,7 @@ CAT_RULES = [
     ("fructe", r"\b(banane|banana|mere|pere|portocale|lamai|lamaie|clementine|mandarine|kiwi|struguri|capsuni|avocado|ananas|piersici|prune|cirese|visine|pepene|mango|rodie|grepfrut|fructe|afine|zmeura|nectarine|caise|lime)\b"),
 ]
 CAT_RULES = [(k, re.compile(r)) for k, r in CAT_RULES]
+PROC = re.compile(r"aroma|arome|\bgust\b|\bmousse\b|\bpiure\b|\bgel\b|detergent|\binstant\b|dropsuri|\bsuc\b|\bhipp\b")
 HINTS = {"intretinerea casei": "curatenie", "ingrijire personala": "igiena", "petshop": "animale", "articole bebe": "bebe"}
 
 
@@ -138,6 +139,8 @@ def categorize(name, hint=None):
     n = norm(name)
     for key, rx in CAT_RULES:
         if rx.search(n):
+            if key in ("fructe", "legume") and PROC.search(n):
+                continue
             return key
     return hint
 

@@ -80,3 +80,11 @@ for n, want in [("Ferma de pui, LEGO Minecraft", "bazar"), ("Vin Rosu El Castill
                 ("Set x 6 pahare vin Silhouette", "bazar")]:
     assert u.categorize(n) == want, (n, u.categorize(n), want)
 print("categorii 2 ok")
+
+for n, want in [("Rahat cu aroma de fructe Feleacul 500g", "dulciuri"), ("Hipp Hippis Piure mar, mango, piersica, 100 g", "bebe"),
+                ("Bors Maggi cu gust de legume, 200g", "sosuri"), ("Detergent universal Igienol pentru pardoseli, cu lamaie, 1L", "curatenie"),
+                ("Lamai netratate 500g calitatea I", "fructe"), ("Clementine cu frunze calitatea I", "fructe"),
+                ("Mix de legume Carrefour La Piata 600g", "legume"), ("Pfanner portocale rosii 40% 2L", "suc"),
+                ("Ananas bucati Giana 565g", "conserve")]:
+    assert u.categorize(n) == want, (n, u.categorize(n), want)
+print("categorii 3 ok")
