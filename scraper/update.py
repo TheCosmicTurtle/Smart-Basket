@@ -496,15 +496,15 @@ LIDL_PAGES = [
     ("alimente-pentru-animale-de-companie/h10071025", "animale"), ("alimente-congelate-alimente-congelate/h10071049", "congelate"),
     ("articole-pentru-caini/h10104080", "animale"), ("produse-pentru-pisici/h10103149", "animale"),
     ("bucatarie-si-sala-de-mese/h10067556", "bazar"), ("jucarii/h10067573", "bazar"),
-    ("echipament-pentru-bebelusi-si-copii/h10067576", "bazar"), ("decoratiuni/h10067559", "bazar"),
+    ("decoratiuni/h10067559", "bazar"),
     ("iluminat/h10067561", "bazar"), ("birou/h10067555", "bazar"), ("scoala-si-creatie/h10067577", "bazar"),
     ("flori-si-plante/h10071024", "bazar"),
 ]
-LIDL_TILE = "[data-qa-label^='product-grid-box-link-']"
-LIDL_JS = """() => [...document.querySelectorAll("[data-qa-label^='product-grid-box-link-']")].map(e => {
+LIDL_TILE = ".product-grid-box"
+LIDL_JS = r"""() => [...document.querySelectorAll(".product-grid-box")].map(e => {
     let imp = {}; try { imp = JSON.parse(decodeURIComponent(e.getAttribute('data-gridbox-impression') || '{}')); } catch (_) {}
-    return { id: String(imp.id || e.getAttribute('data-qa-label')), brand: imp.brand || '', name: imp.name || '',
-             text: e.innerText.replace(/\s+/g, ' ').trim() }; })"""
+    const text = e.innerText.replace(/\s+/g, ' ').trim();
+    return { id: String(imp.id || text.slice(0, 60)), brand: imp.brand || '', name: imp.name || '', text }; })"""
 
 
 def ro_num(s):
@@ -560,27 +560,39 @@ def parse_lidl(t, hint=None, src="l-offers"):
     return d, o
 
 
+def lidl_declared(page):
+    m = re.search(r"produse afișate\s+(\d+)\s*/\s*(\d+)", page.inner_text("body"))
+    return int(m[2]) if m else None
+
+
 def lidl_collect(page, seconds=150):
-    """The list only keeps the tiles near the screen, so read it while scrolling."""
-    seen, t0, still = {}, time.time(), 0
-    while time.time() - t0 < seconds and still < 10:
+    """The list only keeps the tiles near the screen, so read it while scrolling.
+    Several passes until every product the page announces has been read."""
+    seen, t0 = {}, time.time()
+    for _ in range(3):
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(600)
+        still = 0
+        while time.time() - t0 < seconds and still < 8:
+            before = len(seen)
+            for t in page.evaluate(LIDL_JS):
+                seen.setdefault(t["id"], t)
+            try:
+                button = page.locator("button:has-text('Afișează mai mult')").first
+                if button.is_visible(timeout=300):
+                    button.click()
+                    page.wait_for_timeout(1500)
+            except Exception:
+                pass
+            page.mouse.wheel(0, 600)
+            page.wait_for_timeout(450)
+            still = still + 1 if len(seen) == before else 0
         for t in page.evaluate(LIDL_JS):
             seen.setdefault(t["id"], t)
-        before = len(seen)
-        try:
-            button = page.locator("button:has-text('Afișează mai mult')").first
-            if button.is_visible(timeout=300):
-                button.click()
-                page.wait_for_timeout(1200)
-        except Exception:
-            pass
-        page.mouse.wheel(0, 700)
-        page.wait_for_timeout(450)
-        for t in page.evaluate(LIDL_JS):
-            seen.setdefault(t["id"], t)
-        still = still + 1 if len(seen) == before else 0
-    m = re.search(r"produse afișate (\d+) / (\d+)", page.inner_text("body"))
-    return list(seen.values()), (int(m[2]) if m else None)
+        declared = lidl_declared(page)
+        if declared is None or len(seen) >= declared:
+            break
+    return list(seen.values()), lidl_declared(page)
 
 
 def lidl(page):
@@ -590,7 +602,13 @@ def lidl(page):
         def run():
             if time.time() - started > 14 * 60:
                 raise Blocked("time budget used up, keeping the old data")
-            load(page, f"https://www.lidl.ro/h/{slug}", LIDL_TILE)
+            try:
+                load(page, f"https://www.lidl.ro/h/{slug}", LIDL_TILE)
+            except Blocked:
+                if hint == "bazar":  # a non-food page may simply be empty this week
+                    print(f"   lidl {slug.split('/')[0]}: empty")
+                    return []
+                raise
             try:
                 page.click("#onetrust-reject-all-handler", timeout=2500)
             except Exception:
