@@ -71,3 +71,12 @@ d = u.deal("c-week", "Iaurt bio cu căpșuni Olympus 125g", 2.5, old=3.5, card=T
 assert (d["cat"], d["p"], d["o"], d["c"]) == ("iaurt", 2.5, 3.5, 1), d
 assert len(u.trim_deals([d] * 5)) == 1
 print("categorii ok")
+
+# categorii: nealimentare si cazuri care au iesit gresit
+for n, want in [("Ferma de pui, LEGO Minecraft", "bazar"), ("Vin Rosu El Castilla Garnacha 0.75L", "vin"),
+                ("Asternut tofu pentru pisici cu aroma de lapte", "animale"), ("Pulpa de rosii Cirio 400 g", "sosuri"),
+                ("Yummi Gummi Capsuni 70G", "dulciuri"), ("Pasta vegetala Bucegi cu ciuperci 200 g", "conserve"),
+                ("Lapte de cocos Blue Dragon, 400ml", "sosuri"), ("Gaturi de curcan ecologic Topoloveni per 100g", "pui"),
+                ("Set x 6 pahare vin Silhouette", "bazar")]:
+    assert u.categorize(n) == want, (n, u.categorize(n), want)
+print("categorii 2 ok")

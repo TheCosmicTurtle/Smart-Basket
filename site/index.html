@@ -107,6 +107,34 @@ select.chip{padding-right:6px}
 .ci{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:2px dashed rgba(29,35,64,.25);font-size:13.5px}.ci img{width:34px;height:34px}.ci span{flex:1}
 .ci button{width:30px;height:30px;padding:0;border-radius:50%}
 .fx{position:fixed;pointer-events:none;z-index:50;width:10px;height:10px;border:2px solid var(--ink);border-radius:3px}
+/* bon fiscal */
+.sheet.bon{background:none;border:0;padding:0;border-radius:0;max-height:94vh;animation:up .5s cubic-bezier(.2,1.15,.35,1) both}
+.bon-top,.bon-bot{height:16px;background-repeat:repeat-x;background-size:22px 16px;margin:0 -1px}
+.bon-top{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='16'%3E%3Cpath d='M0 16 11 3 22 16V17H0Z' fill='%23fffef2'/%3E%3Cpath d='M0 16 11 3 22 16' fill='none' stroke='%231d2340' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:bottom}
+.bon-bot{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='16'%3E%3Cpath d='M0 -1 11 13 22 -1Z' fill='%23fffef2'/%3E%3Cpath d='M0 0 11 13 22 0' fill='none' stroke='%231d2340' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");height:calc(16px + env(safe-area-inset-bottom));background-color:transparent}
+.bon-body{background:#fffef2;border:solid var(--ink);border-width:0 3px;padding:4px 18px 16px;position:relative}
+.bon-body.fresh{animation:print .9s cubic-bezier(.3,.7,.3,1) both}
+@keyframes print{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.bon-head{text-align:center;padding:6px 0 10px;border-bottom:3px dashed var(--ink)}
+.bon-head .bm{display:block;width:62px;height:62px;margin:0 auto 2px}.bon-body.fresh .bm{animation:wob 1.2s .5s both}
+@keyframes wob{0%{transform:translateY(-30px) scale(.8,1.2);opacity:0}50%{transform:scale(1.2,.8);opacity:1}75%{transform:translateY(-8px)}100%{transform:none}}
+.bon-head h2{font-size:25px;letter-spacing:3px;line-height:1.1}.bon-head small{font-size:12px;opacity:.7}
+.bon-q{text-transform:uppercase;font-size:12.5px;letter-spacing:1.5px;margin:14px 0 4px;opacity:.75}
+.ln{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 6px;margin-top:4px;position:relative;border-bottom:2px dotted rgba(29,35,64,.35);font-size:18px}
+.ln .nm{padding-right:66px}.ln .nm small{display:block;font-size:12px;opacity:.7;line-height:1.25}
+.chk{flex:none;width:26px;height:26px;border:3px solid var(--b);border-radius:7px;background:#fff;position:relative}
+.ln[aria-pressed=true]{background:linear-gradient(transparent 38%,#ffe45c 38% 92%,transparent 92%);background-size:100% 100%;animation:mark .4s both}
+@keyframes mark{from{background-size:0 100%}}
+.ln[aria-pressed=true] .chk:after{content:"";position:absolute;left:6px;top:-6px;width:9px;height:18px;border:solid #1b9a3a;border-width:0 6px 6px 0;transform:rotate(45deg);animation:tick .35s .1s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes tick{from{transform:rotate(45deg) scale(0)}}
+.ln[aria-pressed=true]:after{content:"ALES";position:absolute;right:4px;top:9px;border:3px solid var(--red);color:var(--red);border-radius:8px;padding:0 8px;font-size:14px;transform:rotate(-11deg);animation:stamp .4s .15s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{from{transform:rotate(-11deg) scale(2.4);opacity:0}}
+.bon .chips{padding-bottom:4px}
+.tot{display:flex;align-items:baseline;gap:6px;margin-top:14px;text-transform:uppercase;font-size:14px}.tot i{flex:1;border-bottom:3px dotted var(--ink);transform:translateY(-3px)}.tot b{font-size:22px}
+.barcode{height:46px;margin:16px 4px 4px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px,var(--ink) 13px 14px,transparent 14px 18px,var(--ink) 18px 19px,transparent 19px 21px)}
+.bon-no{text-align:center;font-size:12px;letter-spacing:3px;margin:0 0 4px;opacity:.7}
+.bon-foot{text-align:center;font-size:12.5px;opacity:.7;margin:10px 0 0}
+.bon .main{margin-top:12px}
 /* in magazin */
 .trip{position:fixed;inset:0;background:#e9f9dd;z-index:20;transform:translateY(101%);transition:transform .55s cubic-bezier(.3,1.35,.5,1);visibility:hidden}
 .trip.on{transform:none;visibility:visible}
@@ -239,8 +267,52 @@ const AIS=[
 ["bauturi","Bauturi","#b9f0ee","#1f9fa0",["apa","suc","racoritoare","cafea","ceai"]],
 ["alcool","Alcool","#dcceff","#6b4bd0",["bere","vin","spirtoase"]],
 ["casa","Casa si curatenie","#cfe3ff","#3a63c4",["detergent","vase","hartie","curatenie"]],
-["ingrijire","Ingrijire si altele","#f2d9ff","#9a4bc4",["igiena","bebe","animale"]]];
-const CAT={lapte:["Lapte si smantana","1f95b"],iaurt:["Iaurt si deserturi","1f963"],branza:["Branza","1f9c0"],unt:["Unt","1f9c8"],oua:["Oua","1f95a"],pui:["Pui","1f357"],carne:["Carne","1f969"],mezeluri:["Mezeluri","1f953"],peste:["Peste","1f41f"],legume:["Legume","1f955"],fructe:["Fructe","1f34e"],paine:["Paine","1f35e"],cereale:["Cereale","1f33e"],paste:["Paste, orez, faina","1f35d"],conserve:["Conserve","1f96b"],sosuri:["Sosuri si condimente","1f9c2"],ulei:["Ulei si margarina","1fad2"],miere:["Miere si dulceata","1f36f"],congelate:["Congelate","1f9ca"],inghetata:["Inghetata","1f368"],chipsuri:["Chipsuri si snacks","1f35f"],nuci:["Nuci si seminte","1f95c"],biscuiti:["Biscuiti si prajituri","1f36a"],dulciuri:["Ciocolata si dulciuri","1f36b"],apa:["Apa","1f4a7"],suc:["Sucuri","1f9c3"],racoritoare:["Racoritoare","1f964"],cafea:["Cafea","2615"],ceai:["Ceai","1f375"],bere:["Bere","1f37a"],vin:["Vin","1f377"],spirtoase:["Spirtoase","1f943"],detergent:["Detergent de rufe","1f9fa"],vase:["Vase","1f9fc"],hartie:["Hartie","1f9fb"],curatenie:["Curatenie","1f9fd"],igiena:["Ingrijire personala","1f9f4"],bebe:["Bebe","1f37c"],animale:["Animale","1f43e"]};
+["ingrijire","Ingrijire si animale","#f2d9ff","#9a4bc4",["igiena","bebe","animale"]],
+["bazar","Bazar si jucarii","#efe6cf","#8a7440",["bazar"]]];
+const CAT={lapte:["Lapte si smantana","1f95b"],iaurt:["Iaurt si deserturi","1f963"],branza:["Branza","1f9c0"],unt:["Unt","1f9c8"],oua:["Oua","1f95a"],pui:["Pui","1f357"],carne:["Carne","1f969"],mezeluri:["Mezeluri","1f953"],peste:["Peste","1f41f"],legume:["Legume","1f955"],fructe:["Fructe","1f34e"],paine:["Paine","1f35e"],cereale:["Cereale","1f33e"],paste:["Paste, orez, faina","1f35d"],conserve:["Conserve","1f96b"],sosuri:["Sosuri si condimente","1f9c2"],ulei:["Ulei si margarina","1fad2"],miere:["Miere si dulceata","1f36f"],congelate:["Congelate","1f9ca"],inghetata:["Inghetata","1f368"],chipsuri:["Chipsuri si snacks","1f35f"],nuci:["Nuci si seminte","1f95c"],biscuiti:["Biscuiti si prajituri","1f36a"],dulciuri:["Ciocolata si dulciuri","1f36b"],apa:["Apa","1f4a7"],suc:["Sucuri","1f9c3"],racoritoare:["Racoritoare","1f964"],cafea:["Cafea","2615"],ceai:["Ceai","1f375"],bere:["Bere","1f37a"],vin:["Vin","1f377"],spirtoase:["Spirtoase","1f943"],detergent:["Detergent de rufe","1f9fa"],vase:["Vase","1f9fc"],hartie:["Hartie","1f9fb"],curatenie:["Curatenie","1f9fd"],igiena:["Ingrijire personala","1f9f4"],bebe:["Bebe","1f37c"],animale:["Animale","1f43e"],bazar:["Bazar si jucarii","1f381"]};
+/* iconita pe produs: prima potrivire din raionul lui; altfel iconita raionului */
+const PIC0={
+lapte:[["cocos","1f965"],["migdale|nuci","1f95c"],["ovaz","1f33e"],["soia","1fad8"],["uht|bax","1f9c3"],["smantana|frisca","1f963"]],
+iaurt:[["grecesc|skyr|protein","1f963"],["desert|budinca|mousse|panna|crema","1f36e"],["soia|fermentat","1fad8"],["kefir|sana|batut","1f95b"],["fruct|capsun|piersic|vanilie|afine","1f353"]],
+branza:[["cottage|philadelphia|mascarpone|ricotta|urda|crema de branza","1f9c8"]],
+oua:[["prepelit","1f95a"]],
+unt:[["margarina","1f9c8"]],
+pui:[["curcan|gaturi","1f983"],["piept|file|snitel","1f969"],["ficat|inima|pipote|stomac|gheare|spate","1f356"],["intreg|pui de gradina","1f414"],["pulpe|pulpa|ciocanele|aripi|aripioare|pulpe","1f357"]],
+carne:[["carnati|mici|cabanos|crenvur","1f32d"],["hamburger|burger|chiftele|tocata|tocatura","1f354"],["miel|oaie|berbec","1f411"],["frigarui|kebab|gyros|shaorma|doner","1f959"],["urechi|slanina|ciolan|ceafa|coaste|spata|porc|costita","1f416"]],
+mezeluri:[["crenvurst|cremwurst|cabanos|parizer|viena","1f32d"],["sunca|sunculita|ciolan|pastrama|prosciutto|jamon|lebar|toba","1f356"]],
+peste:[["somon|salmon|pastrav","1f363"],["creveti|shrimp","1f990"],["calamar|sepie|caracatita","1f991"],["crab|crabi|surimi","1f980"],["homar|langusta","1f99e"],["scoici|midii|stridii","1f9aa"],["macrou|scrumbie|hering|sardine|crap|biban|dorada|salau|sybas","1f420"]],
+legume:[["cartofi dulci|batat","1f360"],["cartof","1f954"],["rosii|tomat","1f345"],["castravet","1f952"],["ardei iute|chili|jalapeno","1f336"],["ardei","1fad1"],["ceapa","1f9c5"],["usturoi","1f9c4"],["morcov","1f955"],["broccoli|conopida","1f966"],["varza|salata|spanac|rucola|loboda|patrunjel|marar|leustean","1f96c"],["dovlecel|vinete|dovleac","1f346"],["ciuperc","1f344"],["porumb","1f33d"],["mazare|fasole verde","1fadb"],["mix|amestec|legume","1f957"]],
+fructe:[["banan","1f34c"],["mere verzi|granny","1f34f"],["mere|mar ","1f34e"],["pere","1f350"],["portocal","1f34a"],["lamai|lime","1f34b"],["clementin|mandarin","1f34a"],["kiwi","1f95d"],["strugur","1f347"],["capsun","1f353"],["avocado","1f951"],["ananas","1f34d"],["piersic|caise|nectarin|prune","1f351"],["cires|visin","1f352"],["pepene galben","1f348"],["pepene","1f349"],["mango","1f96d"],["afine|zmeur|mure|padure","1fad0"],["cocos","1f965"]],
+paine:[["baghet|franzel","1f956"],["croissant|cornuri|corn","1f950"],["covrig|pretzel","1f968"],["simit|bagel","1f96f"],["lipie|pita|tortilla|wrap","1fad3"],["clatite","1f95e"],["gofre","1f9c7"]],
+cereale:[["corn flakes|cereale|chocapic|nesquik|cini|crunchy","1f963"]],
+paste:[["orez","1f35a"],["noodles|instant|ramen","1f35c"],["fasole|linte|naut|mazare","1fad8"],["faina|mamaliga|malai|gris|cus ?cus|bulgur|quinoa","1f33e"]],
+conserve:[["ton |tonul|sardine|macrou|peste","1f41f"],["porumb","1f33d"],["fasole|mazare|naut|linte","1fad8"],["masline","1fad2"],["castravet|muraturi|gogosari|ardei","1f952"],["pate|pasta|tartinabila","1f96a"],["rosii|pasata|bulion","1f345"],["compot|fructe|piersic|ananas","1f351"]],
+sosuri:[["ketchup|rosii|pasata|bulion|pulpa|zacusca|tomat","1f345"],["maioneza","1f95a"],["mustar","1f32d"],["soia","1f363"],["cocos","1f965"],["supa|ciorba|vegeta|knorr","1f372"],["otet","1f376"],["boia|piper|chili|iute","1f336"],["dressing|salata","1f957"],["faina|amidon|drojdie","1f33e"]],
+ulei:[["masline|extra ?virgin|olive","1fad2"],["cocos","1f965"],["floarea|porumb|rapita|soarelui","1f33b"]],
+miere:[["capsun","1f353"],["visin|cires","1f352"],["caise|piersic|prune","1f351"],["zmeur|afine|mure","1fad0"]],
+congelate:[["pizza","1f355"],["nuggets|paneuri|snitel","1f357"],["cartofi|prajiti|wedges","1f35f"],["legume|amestec|spanac","1f957"],["peste|pane","1f41f"],["placinte","1f95f"]],
+inghetata:[["cornet|cornetto|magnum|baton","1f366"],["sandwich|tort|vanilie|litru|cutie","1f368"],["lemn|popsicle|gheata","1f367"]],
+chipsuri:[["popcorn","1f37f"],["covrigei|pretzel","1f968"],["tortilla|nachos|doritos","1f32e"],["crackers|grisine|sticks","1f358"]],
+nuci:[["fistic|alune|arahide","1f95c"],["migdale|caju|nuci|nuca","1f330"],["stafide","1f347"],["curmale|smochine","1f334"],["seminte","1f33b"]],
+biscuiti:[["napolitane|wafer|gofre","1f9c7"],["croissant","1f950"],["tort|prajitur|tarta|savarin|eclair|chec|cozonac|panettone","1f370"],["briose|muffin|cupcake","1f9c1"],["rulada|baton","1f36b"],["placinta|pie","1f967"],["gogosi|donut|doughnut","1f369"]],
+dulciuri:[["bomboane|jeleu|drajeu|gummi|gumi|mentos|guma","1f36c"],["acadele|halva|rahat","1f36d"],["budinca","1f36e"]],
+apa:[["carbogaz|minerala|borsec|dorna|bucovina|spritz","1f9ca"]],
+suc:[["portocal|orange","1f34a"],["mere|mar ","1f34e"],["lamai|limonada","1f34b"],["piersic","1f351"],["strugur","1f347"],["ananas","1f34d"],["capsun","1f353"],["rosii","1f345"],["morcov","1f955"],["smoothie","1f964"]],
+racoritoare:[["energi|red bull|monster|burn","26a1"],["ice tea|lipton|nestea","1f9cb"],["tonic|schweppes|sprite|7up|fanta|mirinda","1f379"]],
+cafea:[["frappe|ice|cold","1f9cb"]],
+ceai:[["plic|infuzie|fructe|menta|musetel","1fad6"]],
+bere:[["cutie|bax|pack|\\d ?x ","1f37b"]],
+vin:[["spumant|prosecco|sampanie|champagne|crama","1f37e"]],
+spirtoase:[["vodka|gin|lichior|aperol|campari|martini|jagermeister","1f378"],["rom |rum|cocktail|colada","1f379"]],
+detergent:[["balsam|lenor|coccolino","1f9f4"]],
+vase:[["burete|bureti","1f9fd"]],
+curatenie:[["insecticid","1f99f"],["saci|gunoi","1f5d1"],["manusi","1f9e4"],["odorizant","1f338"],["dezinfectant|sanytol|clor|domestos|degresant|spray|calgon","1f9f4"]],
+igiena:[["pasta de dinti|colgate|sensodyne|oral-b|periuta|ata dentara|apa de gura","1faa5"],["sapun","1f9fc"],["deodorant|parfum|absorbant|tampoane","1f338"],["aparat de ras|gillette|spuma de ras","1fa92"],["ruj|machiaj|fond de ten|oja|rimel","1f484"],["dischete|servetele","1f9fb"]],
+bebe:[["scutece|pampers|huggies","1f9f8"]],
+animale:[["pisic|whiskas|felix|sheba|catsan|asternut|nisip|miamor|inaba|dreamies|picky","1f431"],["caini|caine|pedigree|catei|cesar|darling","1f436"],["peste|pesti|acvariu","1f420"],["pasari|canar","1f426"]],
+bazar:[["masinuta|hot wheels|monster jam|masina","1f697"],["lego|cuburi|puzzle","1f9e9"],["papusa|barbie|plus|ursule","1f9f8"],["joc|jocuri","1f3b2"],["baterii|baterie","1f50b"],["bec|becuri|led|lanterna","1f4a1"],["lumanari","1f56f"],["cadou","1f381"],["brad|globuri|craciun|ornament|ghirlanda","1f384"],["sosete|ciorapi","1f9e6"],["tricou|pijama|lenjerie","1f455"],["ghiveci|planta","1fab4"],["caiet|pix|creioane|ghiozdan|rucsac","1f4da"],["tigaie|oala|cratita","1f373"],["pahare|cana|cani|farfurii|tacamuri","1f37d"],["umbrela","2602"],["casti|incarcator|cablu|tastatura|aspirator","1f50c"]]};
+const PIC={};for(const k in PIC0)PIC[k]=PIC0[k].map(([r,h])=>[new RegExp(r),h]);
+const pic=(d)=>{const n=nd(d.n).toLowerCase()+" ",l=PIC[d.cat];if(l)for(const[r,h]of l)if(r.test(n))return h;return CAT[d.cat]?CAT[d.cat][1]:"1f6d2"};
 const num=v=>v.toFixed(2).replace(".",",");
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const an=(el,k,d,o={})=>calm||!el?null:el.animate(k,{duration:d,easing:"cubic-bezier(.35,.1,.25,1)",...o});
@@ -294,7 +366,7 @@ function renderShelves(){
  H($("#aisles"),live.map(x=>`<button class="chip" data-aisle="${x[0]}" aria-pressed="${x[0]===a[0]}">${x[1]} ${x[4].reduce((s,c)=>s+(by[c]?by[c].length:0),0)}</button>`).join(""));
  const inCart=new Set(S.cart.map(i=>i.id));
  H($("#shelves"),a[4].filter(c=>by[c]).map(c=>`<div class="shelf"><span class="kind">${CAT[c][0]}</span><div class="row">${by[c].map(d=>{const p=pct(d);
-  return `<button class="plain slot${inCart.has(d.id)?" in":""}" data-add="${esc(d.id)}"><div class="pk"><img src="${IC(CAT[c][1])}" alt=""></div><div class="tg">${p>0?`<em>-${p}%</em>`:""}${d.o?`<s>${num(d.o)}</s>`:""}<b>${num(d.p)}</b></div><div class="nm">${esc(d.n)}${d.c?"<i>cu card</i>":""}${d.note?`<i>${esc(d.note)}</i>`:""}</div></button>`}).join("")}</div></div>`).join("")||'<p class="empty">Nu sunt reduceri in raionul asta acum.</p>');
+  return `<button class="plain slot${inCart.has(d.id)?" in":""}" data-add="${esc(d.id)}"><div class="pk"><img src="${IC(pic(d))}" alt=""></div><div class="tg">${p>0?`<em>-${p}%</em>`:""}${d.o?`<s>${num(d.o)}</s>`:""}<b>${num(d.p)}</b></div><div class="nm">${esc(d.n)}${d.c?"<i>cu card</i>":""}${d.note?`<i>${esc(d.note)}</i>`:""}</div></button>`}).join("")}</div></div>`).join("")||'<p class="empty">Nu sunt reduceri in raionul asta acum.</p>');
  if(!calm){an($("#sign"),[{transform:"rotate(0)"},{transform:"rotate(9deg)"},{transform:"rotate(-6deg)"},{transform:"rotate(3.5deg)"},{transform:"rotate(-1.5deg)"},{transform:"rotate(0)"}],1800,{easing:"ease-in-out"});
   document.querySelectorAll(".shelf").forEach((sh,r)=>sh.querySelectorAll(".slot").forEach((s,c)=>{const dl=Math.min(c,8)*70+r*110,p=s.firstChild,t=s.querySelector(".tg");
    an(p,[{transform:"translateY(-60px) scale(.9,1.1)",opacity:0},{transform:"translateY(0) scale(1.18,.8)",opacity:1,offset:.55},{transform:"translateY(-9px) scale(.95,1.06)",offset:.77},{transform:"none"}],700,{delay:dl,fill:"backwards"});
@@ -333,14 +405,21 @@ function render(){if(!DATA)return;
 
 /* ---------- foi ---------- */
 let cur=null,portions=1,lastFocus=null;
-function openSheet(html){if($("#veil").hidden)lastFocus=document.activeElement;H($("#sheet"),html);$("#veil").hidden=false;document.body.style.overflow="hidden";const x=$("#sheet button");x&&x.focus({preventScroll:true});$("#sheet").scrollTop=0}
+function openSheet(html,cls=""){if($("#veil").hidden)lastFocus=document.activeElement;$("#sheet").className="sheet"+(cls?" "+cls:"");H($("#sheet"),html);$("#veil").hidden=false;document.body.style.overflow="hidden";const x=$("#sheet button");x&&x.focus({preventScroll:true});$("#sheet").scrollTop=0}
 function closeSheet(){if(!S.store)return;$("#veil").hidden=true;document.body.style.overflow="";cur=null;lastFocus&&lastFocus.isConnected&&lastFocus.focus({preventScroll:true})}
-function storeSheet(){
- const col={carrefour:"#1e63c4",kaufland:"#d6262d",mega:"#c8102e"};
- openSheet(`${S.store?'<button class="x" data-close>Gata</button>':""}<h2>De unde iti faci cumparaturile?</h2>${Object.entries(DATA.stores).map(([k,s])=>`<button class="opt" data-store="${k}" aria-pressed="${S.store===k}"><span>${s.name}<small>${s.info}</small></span><span class="dot" style="background:${col[k]||INK}"></span></button>`).join("")}
- <h3>Ai card de fidelitate?</h3><div class="chips" style="margin-top:8px"><button class="chip" data-card="1" aria-pressed="${S.card}">Da, am</button><button class="chip" data-card="0" aria-pressed="${!S.card}">Nu am</button></div>
- <h3>Cu ce gatesti?</h3><div class="chips" style="margin-top:8px">${[["plita","Plita"],["cuptor","Cuptor"],["airfryer","Air fryer"]].map(([k,n])=>`<button class="chip" data-eq="${k}" aria-pressed="${!!S.eq[k]}">${n}</button>`).join("")}</div>
- ${S.store?'<button class="main" data-close>Arata-mi ofertele</button>':'<p class="sub">Apasa pe un magazin ca sa continui.</p>'}`)}
+function storeSheet(again){
+ const col={carrefour:"#1e63c4",kaufland:"#d6262d",mega:"#c8102e"},n=S.store?dealsAll().length:0,t=new Date(),z=v=>String(v).padStart(2,"0");
+ const code=[...Object.keys(DATA.stores).join("").slice(0,3)].map(c=>c.charCodeAt(0)%10).join("")+String(n).padStart(4,"0")+"7312";
+ openSheet(`<div class="bon-top"></div><div class="bon-body${again?"":" fresh"}">${S.store?'<button class="x" data-close>Gata</button>':""}
+ <div class="bon-head"><span class="bm">${BASKET}</span><h2>COS DESTEPT</h2><small>bon fiscal · casa 1 · ${z(t.getDate())}.${z(t.getMonth()+1)}.${t.getFullYear()} ${z(t.getHours())}:${z(t.getMinutes())}</small></div>
+ <p class="bon-q">cumparaturi de la:</p>
+ ${Object.entries(DATA.stores).map(([k,s],i)=>`<button class="plain ln" data-store="${k}" aria-pressed="${S.store===k}" style="--b:${col[k]||INK};--i:${i}"><i class="chk"></i><span class="nm">${s.name}<small>${s.info}</small></span></button>`).join("")}
+ <p class="bon-q">card de fidelitate:</p><div class="chips"><button class="chip" data-card="1" aria-pressed="${S.card}">Da, am</button><button class="chip" data-card="0" aria-pressed="${!S.card}">Nu am</button></div>
+ <p class="bon-q">gatesti cu:</p><div class="chips">${[["plita","Plita"],["cuptor","Cuptor"],["airfryer","Air fryer"]].map(([k,nm])=>`<button class="chip" data-eq="${k}" aria-pressed="${!!S.eq[k]}">${nm}</button>`).join("")}</div>
+ <div class="tot"><span>reduceri gasite</span><i></i><b>${S.store?n.toLocaleString("ro-RO"):"-"}</b></div>
+ <div class="barcode" aria-hidden="true"></div><p class="bon-no">${code.replace(/(\d{4})(?=\d)/g,"$1 ")}</p>
+ ${S.store?'<button class="main" data-close>Arata-mi ofertele</button>':'<p class="bon-foot">Apasa pe un magazin ca sa continui.</p>'}
+ <p class="bon-foot">Va multumim! Pastrati bonul :)</p></div><div class="bon-bot"></div>`,"bon")}
 function recipeSheet(id){
  cur=id;const r=R.find(r=>r[0]===id),x=cook(r,portions);if(!x){closeSheet();toast("Fara produsul asta nu pot face "+r[1]+", asa ca am ascuns reteta. O readuci din Proteine.");return}
  const vid=r[8]?`https://www.youtube.com/watch?v=${r[8]}`:`https://www.youtube.com/results?search_query=${encodeURIComponent("reteta "+nd(r[1]))}`;
@@ -413,13 +492,13 @@ addEventListener("click",ev=>{
  if(d.tab)setTab(d.tab);
  else if(b.id==="storeBtn")storeSheet();
  else if("close" in d)closeSheet();
- else if(d.store){const first=!S.store;S.store=d.store;save();render();burst(ev.clientX,ev.clientY,34);first?closeSheet():storeSheet()}
- else if(d.card){S.card=d.card==="1";save();render();storeSheet()}
- else if(d.eq){S.eq[d.eq]=!S.eq[d.eq];save();render();storeSheet()}
+ else if(d.store){const first=!S.store;S.store=d.store;save();render();burst(ev.clientX,ev.clientY,34);first?closeSheet():storeSheet(1)}
+ else if(d.card){S.card=d.card==="1";save();render();storeSheet(1)}
+ else if(d.eq){S.eq[d.eq]=!S.eq[d.eq];save();render();storeSheet(1)}
  else if("meal" in d){S.meal=d.meal;save();renderList()}
  else if("level" in d){S.level=+d.level;save();renderList()}
  else if(d.aisle){S.aisle=d.aisle;save();renderShelves()}
- else if(d.add){const x=dealsAll().find(y=>y.id===d.add);if(!x)return;b.classList.add("in");addCart({id:x.id,n:x.n,p:x.p,o:x.o,q:1,i:CAT[x.cat][1]},b.querySelector("img"))}
+ else if(d.add){const x=dealsAll().find(y=>y.id===d.add);if(!x)return;b.classList.add("in");addCart({id:x.id,n:x.n,p:x.p,o:x.o,q:1,i:pic(x)},b.querySelector("img"))}
  else if(b.id==="onlyDeals"){S.deals=!S.deals;b.setAttribute("aria-pressed",S.deals);renderOffers()}
  else if(d.open){portions=1;recipeSheet(d.open)}
  else if(d.tocart)recipeToCart(d.tocart,b);
