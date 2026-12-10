@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   preturi:
+    if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     permissions:

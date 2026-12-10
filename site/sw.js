@@ -1,5 +1,5 @@
 // Network first, so prices are always fresh; the copy in the cache is only for when there is no signal.
-const CACHE = "cos-destept-4";
+const CACHE = "cos-destept-5";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
