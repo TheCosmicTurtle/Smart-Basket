@@ -90,6 +90,10 @@ BRANDS_SPIRIT = r"jack daniel|johnnie walker|jameson|absolut|smirnoff|bacardi|ha
 CAT_RULES = [
     ("bazar", r"\blego\b|jucari|\bpuzzle\b|\bbarbie\b|hot wheels|play-?doh|\bminecraft\b|\bjoc(uri)?\b|\bpapusa\b|\bpapusi\b|baterii|\bbaterie\b|\bbec\b|becuri|prelungitor|\btigaie|\boala\b|cratita|\bcana\b|\bcani\b|pahare|farfurii|tacamuri|\bperna\b|\bperne\b|patura|lenjerie|sosete|ciorapi|pijama|tricou|ghiveci|\bplanta\b|\bbrad\b|globuri|ornament|ghirlanda|lumanari|caiet|\bpix\b|creioane|ghiozdan|rucsac|umbrela|aspirator|fier de calcat|\bceas\b|\bcasti\b|incarcator|\bcablu|tastatura|\bcort\b|bicicleta|\bminge\b|gantere"),
     ("animale", r"\b(pisici|pisica|pisoi|caini|caine|catei)\b|asternut|litiera"),
+    ("sosuri", r"^condimente|\bcondimente pentru"),
+    ("branza", r"grana padano|parmigiano|parmezan|mozzarella|gorgonzola|halloumi|\bfeta\b"),
+    ("dulciuri", r"tiramisu|cheesecake|cutie muzicala"),
+    ("paine", r"\bchifla\b|\bchifle\b"),
     ("bere", r"\bbere\b|" + BRANDS_BEER),
     ("vin", r"\bvin\b|\bvinuri\b|spumant|prosecco|sampanie|champagne|\bcramele\b|\bpurcari\b|\bcotnari\b|\bjidvei\b"),
     ("spirtoase", BRANDS_SPIRIT),
@@ -546,11 +550,14 @@ def parse_lidl(t, hint=None, src="l-offers"):
             old = ro_num(m[1])
     if card and re.search(r"Lidl Plus \d\+\d", text):
         note = re.search(r"Lidl Plus (\d\+\d)", text)[1] + " cu Lidl Plus"
+    name = re.sub(r"\s*\bîn magazin\b", "", re.sub(r"^[-–]\s+", "", name), flags=re.I).strip()
     pr = f"{price:.2f}".replace(".", ",")
-    m = re.search(re.escape(pr) + r" ?Lei\**(.*?)(?: în magazin|$)", text)
+    m = re.search(re.escape(pr) + r" ?Lei\**(.*?)(?: în magazin|$)", text, flags=re.I)
     size = ""
     if m:
-        size = re.split(r"\s*/?\s*1 ?(?:kg|l|buc\.?|rol[ăa])\s*=|\s*Fără Lidl", m[1], flags=re.I)[0].strip(" /")
+        size = re.split(r"\s*/?\s*(?:1|100) ?(?:kg|l|g|ml|buc\.?|rol[ăa])\s*=|\s*Fără Lidl", m[1], flags=re.I)[0].strip(" /")
+    if size and norm(size).replace(" ", "") in norm(name).replace(" ", ""):
+        size = ""
     full = re.sub(r"\s+", " ", f"{name} {size}").strip()
     start, to = lidl_dates(text)
     d = deal(src, full, price, old=old, card=card, to=to, start=start, hint=hint, note=note)
