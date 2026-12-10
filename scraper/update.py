@@ -528,6 +528,9 @@ def parse_mega(blocks):
         yield offer("m-cat", name, price, size=size, old=old, card=bool(card), weight=weight, key=key, note=note)
 
 
+MEGA_SUBS = {"Lactate-si-oua/c/002": ["Lactate-si-oua/Lapte-proaspat/c/002001", "Lactate-si-oua/Branzeturi/c/002002",
+             "Lactate-si-oua/Iaurt-sana-si-smantana/c/002003", "Lactate-si-oua/Unt-si-margarina/c/002004",
+             "Lactate-si-oua/Oua/c/002005"]}
 MEGA_ROOTS = [("Fructe-si-legume-proaspete/c/001", None), ("Lactate-si-oua/c/002", None),
               ("Mezeluri-carne-si-ready-meal/c/003", None), ("Produse-congelate/c/004", None),
               ("Paine-cafea-cereale-si-mic-dejun/c/005", None), ("Dulciuri-si-snacks/c/006", None),
@@ -555,7 +558,8 @@ def mega_deal(b, hint):
     multi = re.search(r"(connect\s*-\s*\d+\s*%\s*la al \w+|\d\s*\+\s*\d\s*\w*|de la \d+ buc[^\n]*)", b["tags"], re.I)
     card = re.search(r"CONNECT\s*-\s*(\d+)\s*%", b["tags"], re.I)
     if multi:
-        note, card = re.sub(r"\s+", " ", multi[1]).strip()[:40], None
+        k = re.search(r"-\s*(\d+)\s*%\s*la al (\d+)", multi[1], re.I)
+        note, card = (f"al {k[2]}-lea -{k[1]}%" if k else re.sub(r"\s+", " ", multi[1]).strip()[:40]), None
     elif card and not old:
         old, price = price, round(price * (100 - int(card[1])) / 100, 2)
     if not old and not note:
@@ -601,6 +605,8 @@ def mega_deals(page):
                 subs = [h.strip("/") for h in subs if re.fullmatch(r"/[^/]+/[^/]+/c/\d{6}", h) and h.strip("/").startswith(path.split("/")[0])]
             except Exception:
                 subs = []
+            subs = MEGA_SUBS.get(path) or subs
+            print(f"   mega {path}: no offers at top level, trying {len(subs)} sub-categories")
             for sub in subs[:12]:
                 blocks += crawl(sub, hint)
         print(f"   mega {path}: {len(blocks)} discounted products")
@@ -624,7 +630,7 @@ def mega(page):
                     return { brand: q('product-brand'), name: q('product-name'), price: q('product-block-price'),
                       old: q('product-block-old-price'), unit: q('product-block-price-per-unit'),
                       extra: q('product-block-supplementary-price'), tags: q('tag-promo') || e.innerText }; })""")
-                found += parse_mega(blocks)
+                found += list(parse_mega(blocks)) + [mega_deal(b, None) for b in blocks]
             except Exception as error:
                 failed.append(f"{path}: {error}")
                 if len(failed) >= 3 and not found:
