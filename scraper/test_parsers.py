@@ -58,3 +58,16 @@ second = [{"brand": "Delaco ", "name": "Cascaval 350g", "price": "2259Lei", "old
 a = list(u.parse_mega(second))[0]
 assert (a["p"], "c" in a) == (22.59, False), a
 print("toate verificările au trecut")
+
+# categories and deals
+cats = {"Iaurt bio cu căpșuni Olympus 125g": "iaurt", "Chipsuri cu sare Lay's 140g": "chipsuri", "Salam de pui Sibiu 200g": "mezeluri",
+        "Piept de pui dezosat": "pui", "Bere Ursus Premium 0,5 l": "bere", "Detergent de vase Fairy 900 ml": "vase",
+        "Hârtie igienică Regina 8 role": "hartie", "Cola fără zahăr 2 l": "racoritoare", "Suc de portocale 100% 1 l": "suc",
+        "Ciocolată cu lapte Milka 100g": "dulciuri", "Paste penne 500g": "paste", "Pizza congelată Dr. Oetker": "congelate"}
+for name, want in cats.items():
+    assert u.categorize(name) == want, (name, u.categorize(name), want)
+assert u.categorize("Bormaşină electrică") is None and u.categorize("Bormaşină", "curatenie") == "curatenie"
+d = u.deal("c-week", "Iaurt bio cu căpșuni Olympus 125g", 2.5, old=3.5, card=True, to="2026-12-15")
+assert (d["cat"], d["p"], d["o"], d["c"]) == ("iaurt", 2.5, 3.5, 1), d
+assert len(u.trim_deals([d] * 5)) == 1
+print("categorii ok")

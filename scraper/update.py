@@ -12,6 +12,7 @@ import hashlib
 import json
 import re
 import sys
+import time
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -79,6 +80,100 @@ def classify(name):
         if start.match(n) and not banned.search(n):
             return key
     return None
+
+
+
+# ---------------------------------------------------------------- categories for the "shelves" section
+# Order matters: first match wins. Names are normalised (lowercase, no diacritics).
+BRANDS_BEER = r"ursus|timisoreana|heineken|tuborg|ciuc|stella artois|skol|silva|bergenbier|corona|carlsberg|becks|noroc|neumarkt|golden brau|staropramen|leffe|hoegaarden|paulaner|erdinger|guinness|peroni|budweiser|radler|cidru|desperados"
+BRANDS_SPIRIT = r"jack daniel|johnnie walker|jameson|absolut|smirnoff|bacardi|havana|chivas|ballantine|metaxa|hennessy|martini|aperol|campari|baileys|disaronno|jagermeister|vodca|whisk(e)?y|\brom\b|\bgin\b|coniac|tequila|lichior|palinca|tuica|rachiu|pelin|vermut|brandy"
+CAT_RULES = [
+    ("bere", r"\bbere\b|" + BRANDS_BEER),
+    ("vin", r"\bvin\b|\bvinuri\b|spumant|prosecco|sampanie|champagne|\bcramele\b|\bpurcari\b|\bcotnari\b|\bjidvei\b"),
+    ("spirtoase", BRANDS_SPIRIT),
+    ("detergent", r"detergent (de )?(rufe|lichid|capsule|automat)|capsule (de )?(spalat|rufe)|balsam de rufe|inalbitor|\bpersil\b|\bariel\b|\bperwoll\b|\blenor\b|praf de spalat|\bcoccolino\b"),
+    ("vase", r"detergent (de )?vase|masina de vase|\bfairy\b|sare pentru masina|\bfinish\b|\bbureti\b|\bburete\b"),
+    ("hartie", r"hartie (igienica|de bucatarie)|prosoape (de )?(hartie|bucatarie)|\bservetele\b(?! umede)|batiste|\bzewa\b|\bregina\b"),
+    ("curatenie", r"dezinfectant|degresant|\bmr\.? proper\b|spray (pentru|de) (curatat|geam)|odorizant|insecticid|saci (de )?(gunoi|menajeri)|\bdomestos\b|\bclor\b|\bmanusi\b|\bmop\b|laveta|dedurizant|\bcalgon\b|\bsanytol\b|\bdac\b"),
+    ("igiena", r"pasta de dinti|periuta de dinti|apa de gura|ata dentara|sampon|gel de dus|\bsapun\b|deodorant|crema (hidratanta|de (fata|maini|corp|zi|noapte|ras))|lotiune|balsam de par|absorbante|tampoane|aparat de ras|spuma de ras|dischete|servetele umede|parfum|machiaj|\bruj\b|\boja\b|fond de ten|\bnivea\b|\bdove\b|\bgarnier\b|\bpalmolive\b|\bcolgate\b|\boral-b\b|\bsensodyne\b|\bgillette\b"),
+    ("bebe", r"scutece|lapte praf|piure (pentru )?bebe|biberon|\bbebe\b|\bbaby\b|\bhuggies\b|\bpampers\b"),
+    ("animale", r"hrana (pentru|de) (pisic|caini|caine)|nisip pentru pisici|\bpedigree\b|\bwhiskas\b|\bfelix\b|\bpurina\b|\bsheba\b|\bperfect fit\b|\bfriskies\b|\bmatisse\b|\bcatsan\b"),
+    ("inghetata", r"inghetata|\bmagnum\b|\bcornetto\b|\bsandwich ice"),
+    ("congelate", r"congelat|\bpizza\b|\bnuggets\b|\bpaneuri\b|\bsurgelat"),
+    ("cafea", r"\bcafea\b|\bnescafe\b|\bespresso\b|\blavazza\b|\bjacobs\b|dolce gusto|nespresso|\bcappuccino\b|\bfrappe\b"),
+    ("ceai", r"\bceai\b|\binfuzie\b"),
+    ("apa", r"\bapa\b(?! de gura)|\bborsec\b|\bdorna\b|aqua carpatica|\bperla\b|izvorul alept|\bevian\b|\bvittel\b"),
+    ("suc", r"\bsuc\b|\bnectar\b|\blimonada\b|\bsmoothie\b|\bcappy\b|\btymbark\b|\bfuze\b"),
+    ("racoritoare", r"\bcola\b|\bpepsi\b|\bfanta\b|\bsprite\b|\bschweppes\b|\b7up\b|\bmirinda\b|racoritoare|energizant|energy|red bull|\bmonster\b|\bburn\b|ice tea|bautura (carbogazoasa|necarbogazoasa|izotonica|racoritoare)|\btonic\b|\blipton\b"),
+    ("chipsuri", r"chipsuri|\bchips\b|\bpringles\b|\blay'?s\b|\bdoritos\b|\bcheetos\b|pufuleti|\bsticks\b|crackers|\btortilla\b|popcorn|covrigei|\bsnacks?\b"),
+    ("nuci", r"\bnuci\b|\bnuca\b|\balune\b|migdale|\bcaju\b|fistic|\bseminte\b|stafide|fructe uscate|arahide|curmale|smochine"),
+    ("biscuiti", r"biscuit|\boreo\b|napolitane|prajitur|\bcookies\b|\bchec\b|croissant|\bwafer|\brulada\b|\bgofre|fursecuri|\bsavarin|\bturta\b|cozonac|\bbaton\b|\bbatoane\b"),
+    ("dulciuri", r"ciocolata|bomboane|jeleuri|drajeuri|\bsnickers\b|\bmars\b|\bkinder\b|\bmilka\b|\bnutella\b|\bhalva\b|\bbounty\b|\btwix\b|guma de mestecat|\bmentos\b|acadele|crema de (alune|cacao)|\bbudinca\b"),
+    ("miere", r"\bmiere\b|dulceata|\bgem\b|\bsirop\b|\bpekmez\b"),
+    ("sosuri", r"\bsos\b|ketchup|maioneza|mustar|pasta de tomate|pasata|rosii (decojite|taiate|cuburi|pasate)|bulion|zacusca|condiment|\bsare\b|\bpiper\b|\bboia\b|\bvegeta\b|\bknorr\b|\bsupa\b|\bciorba\b|\botet\b|dressing|\bzahar\b|\bfaina\b(?! de)|drojdie|\bamidon\b"),
+    ("ulei", r"\bulei\b|\buntura\b|\bmargarina\b"),
+    ("paste", r"\bpaste\b|spaghete|\bpenne\b|\bfusilli\b|macaroane|\btaitei\b|\borez\b|cus ?cus|\bbulgur\b|quinoa|mamaliga|\bmalai\b|\bgris\b|fasole boabe|\blinte\b|\bnaut\b|\bfaina\b"),
+    ("cereale", r"cereale|musli|granola|\bfulgi\b|\bovaz\b|corn flakes|\bnesquik\b|\bchocapic\b|\bcini minis\b|\bcrunchy\b"),
+    ("conserve", r"conserva|\bton\b|sardine|porumb (dulce|conserva)|mazare (conserva|fina)|fasole (conserva|verde|rosie|boabe in)|muraturi|\bmasline\b|\bpate\b|\bcompot\b|\bgogosari\b|castraveti (murati|in)|\bdoza\b"),
+    ("peste", r"\b(peste|somon|macrou|crap|pastrav|dorada|biban|hering|calamar|creveti|scrumbie|salau|icre)\b"),
+    ("mezeluri", r"\b(salam|parizer|sunca|crenvurst|crenvursti|cremwurst|cabanos|bacon|pastrama|jumari|kaiser|mortadela|sunculita|toba|mezel|mezeluri|chorizo|prosciutto|lebar|sorici)\b|piept (de pui )?(afumat|fiert)"),
+    ("pui", r"\b(pui|piept|pulpe|pulpa|aripi|aripioare|curcan|ciocanele|carne de pasare|ficat)\b"),
+    ("carne", r"\b(porc|vita|ceafa|cotlet|muschi|ciolan|carne|mici|carnati|frigarui|coaste|antricot|costita|spata|slanina|jambon|tocatura|hamburger)\b"),
+    ("oua", r"\boua\b|\bou\b"),
+    ("unt", r"\bunt\b"),
+    ("iaurt", r"\biaurt\b|\bskyr\b|\bdesert (lactat|din lapte)\b|\bmuller\b|\bdanone\b|\bactimel\b|grecesc|\bkefir\b|\bgriesh|\bzuzu\b|\bdorna\b"),
+    ("branza", r"\bbranza\b|\bcascaval\b|telemea|mozzarella|parmezan|\bbrie\b|camembert|cottage|\bfeta\b|emmental|\bgouda\b|\bburduf\b|\burda\b|philadelphia|hochland|mascarpone|ricotta|bulgarasi|halloumi|cheddar"),
+    ("lapte", r"\blapte\b|\bsmantana\b|\bfrisca\b|\bsana\b|lapte batut|\bcrema de lapte\b"),
+    ("paine", r"\bpaine\b|\bfranzela\b|\bchifle\b|\bbaghete?\b|\blipie\b|\bpita\b|\bbrioche\b|\bpanettone\b|\bsimit\b|\bcovrig\b"),
+    ("legume", r"\b(rosii|castraveti|ardei|cartofi|ceapa|usturoi|morcov|morcovi|varza|salata|spanac|broccoli|conopida|dovlecel|vinete|ciuperci|telina|patrunjel|marar|sfecla|legume|radacinoase|ridichi|mazare|loboda|rucola)\b"),
+    ("fructe", r"\b(banane|banana|mere|pere|portocale|lamai|lamaie|clementine|mandarine|kiwi|struguri|capsuni|avocado|ananas|piersici|prune|cirese|visine|pepene|mango|rodie|grepfrut|fructe|afine|zmeura|nectarine|caise|lime)\b"),
+]
+CAT_RULES = [(k, re.compile(r)) for k, r in CAT_RULES]
+HINTS = {"intretinerea casei": "curatenie", "ingrijire personala": "igiena", "petshop": "animale", "articole bebe": "bebe"}
+
+
+def categorize(name, hint=None):
+    n = norm(name)
+    for key, rx in CAT_RULES:
+        if rx.search(n):
+            return key
+    return hint
+
+
+def deal(src, name, price, old=None, card=False, to=None, start=None, hint=None, note=None):
+    """Any discounted product, for the 'shelves' section (not only recipe ingredients)."""
+    name = re.sub(r"^\(vrac\) ?", "", re.sub(r"\s+", " ", name or "")).strip()[:160]
+    if not name or not price or price <= 0:
+        return None
+    cat = categorize(name, hint)
+    if not cat:
+        return None
+    d = {"id": src[0] + hashlib.sha1(f"{src}|{name}|{price}".encode()).hexdigest()[:8],
+         "n": name, "p": round(price, 2), "cat": cat, "src": src}
+    if old and old > price:
+        d["o"] = round(old, 2)
+    if card:
+        d["c"] = 1
+    if note:
+        d["note"] = note
+    if start and start > TODAY.isoformat():
+        d["from"] = start
+    d["to"] = to or (TODAY + dt.timedelta(days=7)).isoformat()
+    return d
+
+
+def trim_deals(deals, cap=30):
+    seen = {}
+    for d in deals:
+        seen.setdefault((d["cat"], norm(d["n"]), d["p"]), d)
+    by = {}
+    for d in seen.values():
+        by.setdefault(d["cat"], []).append(d)
+    score = lambda d: -(1 - d["p"] / d["o"]) if d.get("o") else 0
+    out = []
+    for group in by.values():
+        out += sorted(group, key=lambda d: (score(d), d["p"]))[:cap]
+    return sorted(out, key=lambda d: (d["cat"], score(d), d["p"]))
 
 
 def grams(text, key):
@@ -228,16 +323,21 @@ def ro_date(day, month_name):
     return dt.date(year, month, int(day)).isoformat()
 
 
-def parse_actforgood(text):
+def afg_items(text):
     until = re.search(r"valabil\w+ p[âa]n[ăa] la (\d{1,2}) (\w+)", text, re.I)
     to = ro_date(until[1], until[2]) if until else None
     pattern = (r"\n([^\n]+?)\s*\n+\s*PREȚ\s*\n\s*ÎNTREG\s*\n+\s*(\d+)\s*LEI\s*(\d{2})\s*\n+"
                r"\s*PREȚ CU\s*\n\s*ACT FOR GOOD\s*\n+\s*(\d+)\s*\n+\s*LEI\s*(\d{2})")
     for m in re.finditer(pattern, "\n" + text):
-        yield offer("c-afg", m[1], float(f"{m[4]}.{m[5]}"), old=float(f"{m[2]}.{m[3]}"), card=True, to=to)
+        yield (m[1], float(f"{m[4]}.{m[5]}"), float(f"{m[2]}.{m[3]}"), to)
 
 
-def parse_weekly(cards, text):
+def parse_actforgood(text):
+    for n, p, o, to in afg_items(text):
+        yield offer("c-afg", n, p, old=o, card=True, to=to)
+
+
+def weekly_items(cards, text):
     period = re.search(r"(\d{1,2})(?: +([A-Za-z]+))? *- *(\d{1,2}) +(" + "|".join(MONTHS) + ")", text, re.I)
     to = ro_date(period[3], period[4]) if period else None
     for c in cards:
@@ -247,25 +347,66 @@ def parse_weekly(cards, text):
             continue
         has_card = "ACT FOR GOOD" in body.upper()
         old = prices[0] if len(prices) > 1 else None
-        yield offer("c-week", c["title"], prices[-1], old=old, card=has_card and len(prices) > 1, to=to)
+        yield (c["title"], prices[-1], old, has_card and len(prices) > 1, to)
+
+
+def parse_weekly(cards, text):
+    for t, p, o, c, to in weekly_items(cards, text):
+        yield offer("c-week", t, p, old=o, card=c, to=to)
+
+
+def load_more(page, rounds=60):
+    """Press 'Vezi mai multe produse' until the list stops growing."""
+    stuck = 0
+    for _ in range(rounds):
+        button = page.get_by_role("button", name="Vezi mai multe produse")
+        if not button.count():
+            break
+        before = page.locator(".product").count()
+        try:
+            button.first.click(timeout=5000)
+        except Exception:
+            break
+        page.wait_for_timeout(1500)
+        stuck = stuck + 1 if page.locator(".product").count() == before else 0
+        if stuck >= 2:
+            break
 
 
 def carrefour(page):
     def act_for_good():
-        url = "https://carrefour.ro/corporate/actforgood"
-        load(page, url)
+        load(page, "https://carrefour.ro/corporate/actforgood")
         scroll(page, 4)
-        found = list(parse_actforgood(page.inner_text("body")))
-        if not found:
+        items = list(afg_items(page.inner_text("body")))
+        if not items:
             raise Blocked("Act for Good page has no readable prices")
-        return found
+        return ([offer("c-afg", n, p, old=o, card=True, to=to) for n, p, o, to in items]
+                + [deal("c-afg", n, p, old=o, card=True, to=to) for n, p, o, to in items])
 
     def weekly():
-        load(page, "https://carrefour.ro/campanii/oferte-saptamanale?l1Category=bacanie-lichide", ".product .product_title")
-        scroll(page)
-        cards = page.eval_on_selector_all(".product", """els => els.map(e => ({
-            title: e.querySelector('.product_title')?.innerText || '', text: e.innerText }))""")
-        return list(parse_weekly(cards, page.inner_text("body")))
+        base = "https://carrefour.ro/campanii/oferte-saptamanale"
+        load(page, base + "?l1Category=bacanie-lichide", ".product .product_title")
+        tabs = page.eval_on_selector_all("li.nav-categories_item", "els => els.map(e => e.getAttribute('data-name'))")
+        out, last_to = [], None
+        for name in tabs:
+            try:
+                page.locator(f'li.nav-categories_item[data-name="{name}"] button').first.click()
+                page.wait_for_timeout(3500)
+                page.wait_for_selector(".product .product_title", timeout=20000)
+                load_more(page)
+                cards = page.eval_on_selector_all(".product", """els => els.map(e => ({
+                    title: e.querySelector('.product_title')?.innerText || '', text: e.innerText }))""")
+                items = list(weekly_items(cards, page.inner_text("body")))
+                print(f"   carrefour tab {name}: {len(cards)} cards, {len(items)} with price")
+                hint = HINTS.get(norm(name))
+                for t, p, o, c, to in items:
+                    last_to = to or last_to
+                    out += [offer("c-week", t, p, old=o, card=c, to=to), deal("c-week", t, p, old=o, card=c, to=to or last_to, hint=hint)]
+            except Exception as error:
+                print(f"   carrefour tab {name} failed: {str(error).splitlines()[0][:150]}")
+        if not out:
+            raise Blocked("Carrefour weekly offers: nothing readable")
+        return out
 
     return {"c-afg": act_for_good, "c-week": weekly}
 
@@ -303,11 +444,23 @@ def parse_kaufland(tiles, headings, src):
                     to=to, start=start, weight=weight, key=key)
 
 
+def kaufland_deals(tiles, headings, src):
+    ranges = Counter()
+    for h in headings:
+        m = re.search(r"(\d{2})\.(\d{2})\.(\d{4}) *[-–] *(\d{2})\.(\d{2})\.(\d{4})", h)
+        if m:
+            ranges[(f"{m[3]}-{m[2]}-{m[1]}", f"{m[6]}-{m[5]}-{m[4]}")] += 1
+    start, to = ranges.most_common(1)[0][0] if ranges else (None, None)
+    for t in tiles:
+        name = f"{t['title']} {t['sub']}".replace("\n", " ")
+        yield deal(src, name, money(t["price"]), old=money(t["old"]), card=t["card"], to=to, start=start)
+
+
 def kaufland(page):
     def week(which, src):
         def run():
             load(page, f"https://www.kaufland.ro/oferte/prezentare-generala-oferte.html?kloffer-week={which}", ".k-product-tile")
-            scroll(page)
+            scroll(page, 14)
             tiles = page.eval_on_selector_all(".k-product-tile", """els => els.map(e => {
                 const q = s => e.querySelector(s)?.innerText || '';
                 const tag = e.querySelector('.k-price-tag');
@@ -317,7 +470,7 @@ def kaufland(page):
                   old: q('.k-price-tag__old-price-line-through'),
                   card: !!tag?.classList.contains('k-price-tag--xtra') }; })""")
             headings = page.eval_on_selector_all("h2,h3", "els => els.map(e => e.innerText)")
-            return list(parse_kaufland(tiles, headings, src))
+            return list(parse_kaufland(tiles, headings, src)) + list(kaufland_deals(tiles, headings, src))
         return run
 
     return {"k-now": week("current", "k-now"), "k-next": week("next", "k-next")}
@@ -375,6 +528,90 @@ def parse_mega(blocks):
         yield offer("m-cat", name, price, size=size, old=old, card=bool(card), weight=weight, key=key, note=note)
 
 
+MEGA_ROOTS = [("Fructe-si-legume-proaspete/c/001", None), ("Lactate-si-oua/c/002", None),
+              ("Mezeluri-carne-si-ready-meal/c/003", None), ("Produse-congelate/c/004", None),
+              ("Paine-cafea-cereale-si-mic-dejun/c/005", None), ("Dulciuri-si-snacks/c/006", None),
+              ("Ingrediente-culinare/c/007", None), ("Apa-si-sucuri/c/008", None),
+              ("Bauturi-si-tutun/c/009", None), ("Natural-and-sanatos/c/010", None),
+              ("Mama-si-ingrijire-copil/c/011", "bebe"), ("Cosmetice-si-ingrijire-personala/c/012", "igiena"),
+              ("Curatenie-si-nealimentare/c/013", "curatenie"), ("Animale-de-companie/c/014", "animale")]
+OFFERS_Q = "q=%3Arelevance%3Aoffers%3Atrue&sort=relevance"
+BLOCKS_JS = """els => els.map(e => {
+    const q = s => e.querySelector('[data-testid="' + s + '"]')?.innerText || '';
+    return { brand: q('product-brand'), name: q('product-name'), price: q('product-block-price'),
+      old: q('product-block-old-price'), unit: q('product-block-price-per-unit'),
+      extra: q('product-block-supplementary-price'), tags: q('tag-promo') || e.innerText }; })"""
+
+
+def mega_deal(b, hint):
+    price = int(re.sub(r"\D", "", b["price"]) or 0) / 100
+    old = int(re.sub(r"\D", "", b["old"]) or 0) / 100 or None
+    name = f"{b['brand']} {b['name']}".strip()
+    unit = norm(b["unit"]).replace(",", ".")
+    m = re.search(r"(\d+(?:\.\d+)?) ?lei ?/ ?kg", unit)
+    if "+/-" in b["extra"] and m:  # sold by weight: show the price per kg
+        price, old, name = float(m[1]), None, name + " (pret la kg)"
+    note = None
+    multi = re.search(r"(connect\s*-\s*\d+\s*%\s*la al \w+|\d\s*\+\s*\d\s*\w*|de la \d+ buc[^\n]*)", b["tags"], re.I)
+    card = re.search(r"CONNECT\s*-\s*(\d+)\s*%", b["tags"], re.I)
+    if multi:
+        note, card = re.sub(r"\s+", " ", multi[1]).strip()[:40], None
+    elif card and not old:
+        old, price = price, round(price * (100 - int(card[1])) / 100, 2)
+    if not old and not note:
+        return None
+    return deal("m-deals", name, price, old=old, card=bool(card), hint=hint, note=note)
+
+
+def mega_deals(page):
+    started, found, failed = time.monotonic(), [], 0
+
+    def crawl(path, hint, filtered=True):
+        nonlocal failed
+        got, first = [], None
+        for n in range(1, 13):
+            if time.monotonic() - started > 25 * 60:
+                print("   mega deals: time budget used, stopping")
+                break
+            url = f"https://www.mega-image.ro/{path}?" + (OFFERS_Q if filtered else "") + (f"&pageNumber={n}" if n > 1 else "")
+            try:
+                load(page, url, '[data-testid="product-block"]')
+                scroll(page, 4)
+                blocks = page.eval_on_selector_all('[data-testid="product-block"]', BLOCKS_JS)
+            except Exception as error:
+                if n == 1:
+                    failed += 1
+                break
+            sig = (blocks[0]["name"], blocks[0]["price"]) if blocks else None
+            if not blocks or sig == first:
+                break
+            first = first or sig
+            got += blocks
+            if len(blocks) < 20:
+                break
+            page.wait_for_timeout(2000)
+        return got
+
+    for path, hint in MEGA_ROOTS:
+        blocks = crawl(path, hint)
+        if not blocks:  # the filter may not exist on this level: use the sub-categories instead
+            try:
+                load(page, "https://www.mega-image.ro/" + path, '[data-testid="product-block"]')
+                subs = page.eval_on_selector_all('a[href*="/c/"]', "e => [...new Set(e.map(x => x.getAttribute('href').split('?')[0]))]")
+                subs = [h.strip("/") for h in subs if re.fullmatch(r"/[^/]+/[^/]+/c/\d{6}", h) and h.strip("/").startswith(path.split("/")[0])]
+            except Exception:
+                subs = []
+            for sub in subs[:12]:
+                blocks += crawl(sub, hint)
+        print(f"   mega {path}: {len(blocks)} discounted products")
+        for b in blocks:
+            found += [mega_deal(b, hint)] + list(parse_mega([b]))
+        page.wait_for_timeout(2000)
+    if failed > len(MEGA_ROOTS) // 2:
+        raise Blocked(f"{failed} of {len(MEGA_ROOTS)} Mega categories failed")
+    return found
+
+
 def mega(page):
     def categories():
         found, failed = [], []
@@ -399,7 +636,7 @@ def mega(page):
             raise Blocked(f"{len(failed)} of {len(MEGA_PAGES)} category pages failed")
         return found
 
-    return {"m-cat": categories}
+    return {"m-cat": categories, "m-deals": lambda: mega_deals(page)}
 
 # ---------------------------------------------------------------- merge
 
@@ -432,6 +669,38 @@ def merge(key, store, fresh, ok_sources):
     return fresh
 
 
+HOSTS = {"carrefour": "carrefour.ro", "kaufland": "kaufland.ro", "mega": "mega-image.ro"}
+
+
+def guard(route, host):
+    """No images; and never fetch from the store's own site anything robots.txt forbids."""
+    r = route.request
+    if re.search(r"\.(png|jpe?g|webp|gif|woff2?|mp4)(\?.*)?$", r.url):
+        return route.abort()
+    if r.resource_type in ("xhr", "fetch", "document") and urllib.parse.urlsplit(r.url).netloc.endswith(host):
+        try:
+            ok = allowed(r.url)
+        except Exception:
+            ok = True
+        if not ok:
+            print("   skipped (robots.txt):", r.url[:110])
+            return route.abort()
+    route.continue_()
+
+
+def make_guard(host):
+    return lambda route: guard(route, host)
+
+
+def merge_deals(store, fresh, ok_sources):
+    today = TODAY.isoformat()
+    if len(ok_sources) < len(store["_sources"]):
+        seen = {(d["cat"], norm(d["n"])) for d in fresh}
+        fresh += [d for d in store.get("deals", []) if d.get("src") not in ok_sources
+                  and d.get("to", today) >= today and (d["cat"], norm(d["n"])) not in seen]
+    return fresh
+
+
 def main():
     from playwright.sync_api import sync_playwright
 
@@ -443,7 +712,7 @@ def main():
         for key, factory in (("carrefour", carrefour), ("kaufland", kaufland), ("mega", mega)):
             context = browser.new_context(user_agent=f"{agent} {BOT}", locale="ro-RO",
                                           viewport={"width": 1280, "height": 900})
-            context.route(re.compile(r".*\.(png|jpe?g|webp|gif|woff2?|mp4)(\?.*)?$"), lambda r: r.abort())
+            context.route("**/*", make_guard(HOSTS[key]))
             page = context.new_page()
             sources = factory(page)
             fresh, ok = [], []
@@ -459,10 +728,16 @@ def main():
             store = data["stores"][key]
             store.setdefault("updated", data["updated"])
             store["_sources"] = list(sources)
+            fresh_deals = [o for o in fresh if "cat" in o]
+            fresh = [o for o in fresh if "k" in o]
+            store.setdefault("deals", [])
+            deals = trim_deals(merge_deals(store, fresh_deals, ok)) if ok else []
             offers = trim(merge(key, store, fresh, ok)) if ok else []
             del store["_sources"]
             if len(offers) >= MIN_OFFERS[key]:
                 store["offers"] = offers
+                if deals:
+                    store["deals"] = deals
                 store["updated"] = TODAY.isoformat()
                 store["info"] = describe(key, offers)
                 refreshed.append(key)
@@ -476,8 +751,9 @@ def main():
         data["updated"] = TODAY.isoformat()
         rows = ",\n".join(
             json.dumps(k) + ":" + "{" + ",".join(
-                f"{json.dumps(f)}:{json.dumps(v, ensure_ascii=False)}" for f, v in s.items() if f != "offers")
+                f"{json.dumps(f)}:{json.dumps(v, ensure_ascii=False)}" for f, v in s.items() if f not in ("offers", "deals"))
             + ',"offers":[\n' + ",\n".join(json.dumps(o, ensure_ascii=False, separators=(",", ":")) for o in s["offers"])
+            + '\n],"deals":[\n' + ",\n".join(json.dumps(o, ensure_ascii=False, separators=(",", ":")) for o in s.get("deals", []))
             + "\n]}" for k, s in data["stores"].items())
         DATA.write_text('{\n"updated":' + json.dumps(data["updated"]) + ',\n"stores":{\n' + rows + "\n}\n}\n",
                         encoding="utf-8")

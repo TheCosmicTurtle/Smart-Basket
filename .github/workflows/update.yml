@@ -14,7 +14,7 @@ concurrency:
 jobs:
   preturi:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 50
     permissions:
       contents: write
     steps:
