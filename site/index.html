@@ -410,7 +410,7 @@ let cur=null,portions=1,lastFocus=null;
 function openSheet(html,cls=""){if($("#veil").hidden)lastFocus=document.activeElement;$("#sheet").className="sheet"+(cls?" "+cls:"");H($("#sheet"),html);$("#veil").hidden=false;document.body.style.overflow="hidden";const x=$("#sheet button");x&&x.focus({preventScroll:true});$("#sheet").scrollTop=0}
 function closeSheet(){if(!S.store)return;$("#veil").hidden=true;document.body.style.overflow="";cur=null;lastFocus&&lastFocus.isConnected&&lastFocus.focus({preventScroll:true})}
 function storeSheet(again){
- const col={carrefour:"#1e63c4",kaufland:"#d6262d",mega:"#c8102e"},n=S.store?dealsAll().length:0,t=new Date(),z=v=>String(v).padStart(2,"0");
+ const col={carrefour:"#1e63c4",kaufland:"#d6262d",mega:"#c8102e",lidl:"#0050aa"},n=S.store?dealsAll().length:0,t=new Date(),z=v=>String(v).padStart(2,"0");
  const code=[...Object.keys(DATA.stores).join("").slice(0,3)].map(c=>c.charCodeAt(0)%10).join("")+String(n).padStart(4,"0")+"7312";
  openSheet(`<div class="bon-top"></div><div class="bon-body${again?"":" fresh"}">${S.store?'<button class="x" data-close>Gata</button>':""}
  <div class="bon-head"><span class="bm">${BASKET}</span><h2>COS DESTEPT</h2><small>bon fiscal · casa 1 · ${z(t.getDate())}.${z(t.getMonth()+1)}.${t.getFullYear()} ${z(t.getHours())}:${z(t.getMinutes())}</small></div>

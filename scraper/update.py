@@ -26,7 +26,7 @@ TODAY = dt.datetime.now(ZoneInfo("Europe/Bucharest")).date()
 MONTHS = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie",
           "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"]
 SHORT = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"]
-MIN_OFFERS = {"carrefour": 10, "kaufland": 6, "mega": 10}
+MIN_OFFERS = {"carrefour": 10, "kaufland": 6, "mega": 10, "lidl": 3}
 
 # ---------------------------------------------------------------- product -> ingredient
 
@@ -480,6 +480,135 @@ def kaufland(page):
 
     return {"k-now": week("current", "k-now"), "k-next": week("next", "k-next")}
 
+# ---------------------------------------------------------------- Lidl
+# Category pages (/h/...) list every product with its price, old price, Lidl Plus
+# price and the dates it is in stores (also next week's). robots.txt only forbids
+# /q/search, /cc.js and paths starting with a digit.
+
+LIDL_PAGES = [
+    ("fructe-si-legume/h10071012", "legume"), ("carne-proaspata/h10095752", "carne"),
+    ("peste-si-fructe-de-mare/h10071050", "peste"), ("lactate-branzeturi-si-oua/h10095761", "iaurt"),
+    ("brutarie/h10096086", "paine"), ("bacanie/h10096095", "conserve"),
+    ("uleiuri-condimente-si-sosuri/h10096110", "sosuri"), ("alimente-gata-preparate/h10071020", "conserve"),
+    ("cereale-si-produse-tartinabile/h10096153", "cereale"), ("dulciuri-si-gustari/h10096205", "dulciuri"),
+    ("bauturi/h10071022", "suc"), ("cafea-ceai-si-cacao/h10071683", "cafea"),
+    ("vin-bere-si-bauturi-spirtoase/h10096268", "vin"), ("ingrijire-si-infrumusetare/h10096275", "igiena"),
+    ("alimente-pentru-animale-de-companie/h10071025", "animale"), ("alimente-congelate-alimente-congelate/h10071049", "congelate"),
+    ("articole-pentru-caini/h10104080", "animale"), ("produse-pentru-pisici/h10103149", "animale"),
+    ("bucatarie-si-sala-de-mese/h10067556", "bazar"), ("jucarii/h10067573", "bazar"),
+    ("echipament-pentru-bebelusi-si-copii/h10067576", "bazar"), ("decoratiuni/h10067559", "bazar"),
+    ("iluminat/h10067561", "bazar"), ("birou/h10067555", "bazar"), ("scoala-si-creatie/h10067577", "bazar"),
+    ("flori-si-plante/h10071024", "bazar"),
+]
+LIDL_TILE = "[data-qa-label^='product-grid-box-link-']"
+LIDL_JS = """() => [...document.querySelectorAll("[data-qa-label^='product-grid-box-link-']")].map(e => {
+    let imp = {}; try { imp = JSON.parse(decodeURIComponent(e.getAttribute('data-gridbox-impression') || '{}')); } catch (_) {}
+    return { id: String(imp.id || e.getAttribute('data-qa-label')), brand: imp.brand || '', name: imp.name || '',
+             text: e.innerText.replace(/\s+/g, ' ').trim() }; })"""
+
+
+def ro_num(s):
+    return float(s.replace(".", "").replace(",", ".")) if "," in s else float(s)
+
+
+def lidl_dates(text):
+    m = re.search(r"între (\d\d)\.(\d\d)\. ?[-–] ?(\d\d)\.(\d\d)\.", text)
+    if not m:
+        return None, None
+    year = TODAY.year
+    start = dt.date(year, int(m[2]), int(m[1]))
+    end = dt.date(year, int(m[4]), int(m[3]))
+    if end < start:
+        end = end.replace(year=year + 1)
+    if (TODAY - end).days > 180:  # the list shows January dates in December
+        start, end = start.replace(year=year + 1), end.replace(year=year + 1)
+    return start.isoformat(), end.isoformat()
+
+
+def parse_lidl(t, hint=None, src="l-offers"):
+    """One Lidl product tile -> (deal, offer). Either may be None."""
+    text = t["text"]
+    m = re.search(r"pentru (\d+(?:\.\d+)?) RON", text)
+    price = float(m[1]) if m else None
+    if not price:
+        return None, None
+    name = f"{t['brand']} {t['name']}".strip() if t["name"] else re.split(r" pentru \d", text)[0]
+    if t["brand"] and t["name"].lower().startswith(t["brand"].lower()):
+        name = t["name"]
+    old = card = note = None
+    card = "cu Lidl Plus" in text
+    m = re.search(r"([\d.,]+) ?Lei -(\d+)% ?([\d.,]+) ?Lei", text)
+    if m:
+        old = ro_num(m[1])
+    else:
+        m = re.search(r"Fără Lidl Plus ([\d.,]+) lei", text)
+        if m:
+            old = ro_num(m[1])
+    if card and re.search(r"Lidl Plus \d\+\d", text):
+        note = re.search(r"Lidl Plus (\d\+\d)", text)[1] + " cu Lidl Plus"
+    pr = f"{price:.2f}".replace(".", ",")
+    m = re.search(re.escape(pr) + r" ?Lei\**(.*?)(?: în magazin|$)", text)
+    size = ""
+    if m:
+        size = re.split(r"\s*/?\s*1 ?(?:kg|l|buc\.?|rol[ăa])\s*=|\s*Fără Lidl", m[1], flags=re.I)[0].strip(" /")
+    full = re.sub(r"\s+", " ", f"{name} {size}").strip()
+    start, to = lidl_dates(text)
+    d = deal(src, full, price, old=old, card=card, to=to, start=start, hint=hint, note=note)
+    bare = re.sub(r"\s+", " ", f"{t['name']} {size}").strip() if t["name"] else full
+    key = classify(full) or classify(bare)  # rules match the start of the name, brands come first on Lidl
+    o = offer(src, full, price, old=old, card=card, to=to, start=start, note=note, key=key) if key else None
+    return d, o
+
+
+def lidl_collect(page, seconds=150):
+    """The list only keeps the tiles near the screen, so read it while scrolling."""
+    seen, t0, still = {}, time.time(), 0
+    while time.time() - t0 < seconds and still < 10:
+        for t in page.evaluate(LIDL_JS):
+            seen.setdefault(t["id"], t)
+        before = len(seen)
+        try:
+            button = page.locator("button:has-text('Afișează mai mult')").first
+            if button.is_visible(timeout=300):
+                button.click()
+                page.wait_for_timeout(1200)
+        except Exception:
+            pass
+        page.mouse.wheel(0, 700)
+        page.wait_for_timeout(450)
+        for t in page.evaluate(LIDL_JS):
+            seen.setdefault(t["id"], t)
+        still = still + 1 if len(seen) == before else 0
+    m = re.search(r"produse afișate (\d+) / (\d+)", page.inner_text("body"))
+    return list(seen.values()), (int(m[2]) if m else None)
+
+
+def lidl(page):
+    started = time.time()
+
+    def one(slug, hint):
+        def run():
+            if time.time() - started > 14 * 60:
+                raise Blocked("time budget used up, keeping the old data")
+            load(page, f"https://www.lidl.ro/h/{slug}", LIDL_TILE)
+            try:
+                page.click("#onetrust-reject-all-handler", timeout=2500)
+            except Exception:
+                pass
+            tiles, declared = lidl_collect(page)
+            src = "l-" + slug.split("/")[0][:24]
+            out = []
+            for t in tiles:
+                d, o = parse_lidl(t, hint, src)
+                out += [d, o]
+            print(f"   lidl {slug.split('/')[0]}: {len(tiles)} tiles of {declared} declared")
+            if declared and len(tiles) < declared * 0.9:
+                print(f"::warning::lidl {slug.split('/')[0]}: read {len(tiles)} of {declared} products")
+            return out
+        return run
+
+    return {"l-" + slug.split("/")[0][:24]: one(slug, hint) for slug, hint in LIDL_PAGES}
+
 # ---------------------------------------------------------------- Mega Image
 # Category pages only: Mega's robots.txt forbids the search pages.
 
@@ -656,7 +785,10 @@ def day_label(iso):
     return f"{d.day} {SHORT[d.month - 1]}"
 
 
-def describe(key, offers):
+def describe(key, offers, deals=()):
+    if key == "lidl":
+        ends = Counter(x["to"] for x in list(offers) + list(deals) if not x.get("from") and x.get("to"))
+        return "Oferte Lidl" + (f" până pe {day_label(ends.most_common(1)[0][0])}" if ends else "") + " · prețuri cu Lidl Plus"
     if key == "mega":
         return f"Prețuri online Mega Image văzute pe {day_label(TODAY.isoformat())}"
     if key == "kaufland":
@@ -680,7 +812,7 @@ def merge(key, store, fresh, ok_sources):
     return fresh
 
 
-HOSTS = {"carrefour": "carrefour.ro", "kaufland": "kaufland.ro", "mega": "mega-image.ro"}
+HOSTS = {"carrefour": "carrefour.ro", "kaufland": "kaufland.ro", "mega": "mega-image.ro", "lidl": "lidl.ro"}
 
 
 def guard(route, host):
@@ -720,7 +852,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         agent = browser.new_page().evaluate("navigator.userAgent")  # not disguised
-        for key, factory in (("carrefour", carrefour), ("kaufland", kaufland), ("mega", mega)):
+        for key, factory in (("carrefour", carrefour), ("kaufland", kaufland), ("mega", mega), ("lidl", lidl)):
             context = browser.new_context(user_agent=f"{agent} {BOT}", locale="ro-RO",
                                           viewport={"width": 1280, "height": 900})
             context.route("**/*", make_guard(HOSTS[key]))
@@ -750,7 +882,7 @@ def main():
                 if deals:
                     store["deals"] = deals
                 store["updated"] = TODAY.isoformat()
-                store["info"] = describe(key, offers)
+                store["info"] = describe(key, offers, deals)
                 refreshed.append(key)
                 report.append(f"| {store['name']} | actualizat | {len(offers)} |")
             else:
@@ -772,7 +904,7 @@ def main():
     print(summary)
     if (path := __import__("os").environ.get("GITHUB_STEP_SUMMARY")):
         Path(path).write_text(summary, encoding="utf-8")
-    if len(refreshed) < 3:
+    if len(refreshed) < len(MIN_OFFERS):
         Path("failed.flag").write_text(",".join(sorted(set(MIN_OFFERS) - set(refreshed))))
 
 

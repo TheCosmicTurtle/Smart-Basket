@@ -88,3 +88,21 @@ for n, want in [("Rahat cu aroma de fructe Feleacul 500g", "dulciuri"), ("Hipp H
                 ("Ananas bucati Giana 565g", "conserve")]:
     assert u.categorize(n) == want, (n, u.categorize(n), want)
 print("categorii 3 ok")
+
+# Lidl: tile texts copied from lidl.ro
+def lt(brand, name, text):
+    return {"id": "1", "brand": brand, "name": name, "text": text}
+d, o = u.parse_lidl(lt("Pilos", "Cașcaval", "Cașcaval pentru 9.49 RON Pilos Cașcaval cu Lidl Plus -27% 9,49Lei 300 g / 1 kg = 31,64 lei Fără Lidl Plus 13,09 lei în magazin între 07.12. - 13.12."), "branza")
+assert d["p"] == 9.49 and d["o"] == 13.09 and d["c"] == 1 and "300 g" in d["n"] and d["cat"] == "branza" and d["to"].endswith("12-13"), d
+assert o and o["k"] == "cascaval" and o["g"] == 300, o
+d, o = u.parse_lidl(lt("", "Ouă M Sol", "Ouă M Sol pentru 23.99 RON Ouă M Sol 29,99 Lei -20% 23,99Lei 30 buc. 1 buc. = 0,80 lei în magazin între 17.12. - 20.12."), "oua")
+assert d["p"] == 23.99 and d["o"] == 29.99 and not d.get("c") and d["n"] == "Ouă M Sol 30 buc." and d["from"].endswith("12-17"), d
+assert o and o["k"] == "oua" and o["g"] == 1650, o
+d, o = u.parse_lidl(lt("MILKA", "Ciocolată", "Ciocolată pentru 9.99 RON MILKA Ciocolată cu Lidl Plus 1+1 9,99Lei*** 90 g / 100 g 1 kg = 111 lei în magazin între 14.12. - 20.12."), "dulciuri")
+assert d["cat"] == "dulciuri" and d["c"] == 1 and d["note"] == "1+1 cu Lidl Plus" and "90 g" in d["n"], d
+d, o = u.parse_lidl(lt("Pilos", "Cașcaval", "Cașcaval pentru 2.99 RON Pilos Cașcaval 4,19 Lei -28% 2,99Lei per 100 g în magazin între 17.12. - 20.12."), "branza")
+assert d["p"] == 2.99 and d["o"] == 4.19 and "per 100 g" in d["n"] and o and o["w"] == 1 and o["g"] == 100, (d, o)
+d, o = u.parse_lidl(lt("Floralys", "Hârtie igienică", "Hârtie igienică pentru 7.99 RON Floralys Hârtie igienică 11,59 Lei -31% 7,99Lei 8 role x 154 foi 1 rolă = 1,00 lei în magazin între 12.12. - 13.12."), "bazar")
+assert d["cat"] == "hartie" and o is None, (d, o)
+assert u.parse_lidl(lt("", "x", "fara pret"), None) == (None, None)
+print("lidl ok")

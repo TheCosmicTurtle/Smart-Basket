@@ -1581,6 +1581,11 @@
 {"id":"mfd6b2492","n":"Gitana Winery Vin rosu sec Rara Neagra 0.75L","p":42.94,"cat":"vin","src":"m-deals","o":57.25,"to":"2026-12-17"},
 {"id":"mc9ff9498","n":"Gitana Winery Vin rosu sec Cabernet 0.75L","p":41.74,"cat":"vin","src":"m-deals","o":55.65,"to":"2026-12-17"},
 {"id":"maea9c72b","n":"Gitana Winery Vin rosu sec Merlot 750ml","p":41.59,"cat":"vin","src":"m-deals","o":55.45,"to":"2026-12-17"}
+]},
+"lidl":{"name":"Lidl","card":"Lidl Plus","info":"Oferte Lidl","updated":"2026-12-10","offers":[
+
+],"deals":[
+
 ]}
 }
 }
