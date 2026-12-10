@@ -171,7 +171,7 @@ def deal(src, name, price, old=None, card=False, to=None, start=None, hint=None,
     return d
 
 
-def trim_deals(deals, cap=30):
+def trim_deals(deals, cap=150):
     seen = {}
     for d in deals:
         seen.setdefault((d["cat"], norm(d["n"]), d["p"]), d)
